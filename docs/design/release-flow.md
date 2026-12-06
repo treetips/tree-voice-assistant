@@ -6,7 +6,7 @@
 
 - アプリ本体はセマンティックバージョンとGitHubタグを一致させる。
 - ツールはアプリのバージョンを変更せずに公開できる。
-- 手動作業はPRマージとGitHub Actionsの実行ボタン押下に限定する。
+- アプリReleaseの手動作業はPRマージとGitHub Actionsの実行ボタン押下に限定する。ツールReleaseの更新確認は定期実行で行う。
 - 失敗した配布物を利用者へ公開しない。
 
 ## Release構成
@@ -23,7 +23,7 @@
 ```text
 1. 機能開発・PRレビュー・CI
 2. mainへマージ
-3. ツールに更新がある場合だけ Release Tools を実行
+3. Release Tools を定期実行（月・水・金 00:00 JST）し、ツールに更新がある場合だけ `tools-latest` を更新
    ├─ uvをセットアップし、TTSのlockfileとIrodori-TTSソースを準備
    ├─ ツール単位ZIP・tools-info.json・SHA256SUMS.txtを生成
    ├─ 構築済み候補と既存tools-latestを比較
@@ -51,9 +51,12 @@
 
 ### 実行
 
-1. GitHubの **Actions** → **Release Tools** → **Run workflow** を開く。
-2. 配布先タグは既定の `tools-latest` を使う。
-3. 同一バージョンでも配布物を作り直す場合だけ `force` を有効にする。
+定期実行と手動実行がある。
+
+- 定期実行は月・水・金 00:00（JST）に走る。配布先タグは `tools-latest` で、`force` は無効にする。GitHub ActionsのcronはUTCのため、ワークフローでは前日15:00 UTC（日・火・木曜）で指定する。
+- 手動実行はGitHubの **Actions** → **Release Tools** → **Run workflow** を開く。配布先タグは既定の `tools-latest` を使う。同一バージョンでも配布物を作り直す場合だけ `force` を有効にする。
+
+更新がなければ候補のビルドと比較だけで終わり、Releaseへの公開はしない。
 
 ### 処理内容
 
