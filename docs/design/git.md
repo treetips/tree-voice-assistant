@@ -67,8 +67,18 @@ release/v0.1.0
 
 ## 既存コミットの扱い
 
-Conventional Commits 導入以前のコミット（`first commit` など）は遡って書き換えない。既存PR・既存リリースを壊さないため、**新規コミットから本ルールを適用**する。
+**新規コミットから本ルールを適用**します。
 
 ## 同時進行
 
-- `git-worktree` を使い、サブエージェントで同時作業が可能な場合は実施する。ただし煩雑でミスが増えそうな場合は無理をしないこと。
+- サブエージェントで同時作業が可能な場合は、`git-worktree` を使い並行作業します。
+
+## commit時のチェック
+
+commit時にMarkdownの整形と機密情報チェックを実行します。設定はリポジトリ直下の `prek.toml` で管理し、Git shimはリポジトリごとに `prek install` で `.git/hooks/pre-commit` へ設置します。Git LFSの既存フックは維持します。開発ツールの導入は[システム構成](./system.md)参照。
+
+- `rumdl fmt` によるMarkdownのフォーマット。整形で差分が出た場合はcommitを中断し、変更を確認して再ステージします。
+- [Betterleaks](https://github.com/betterleaks/betterleaks) による機密情報チェック。検査対象はステージ済み差分です。全体の走査は `tools/betterleaks.sh git .` で手動実行します。
+- ツールの起動は `tools/rumdl.sh` と `tools/betterleaks.sh` を経由します。ラッパーは環境変数（`RUMDL_BIN`・`BETTERLEAKS_BIN`）、PATH、既知のインストール先の順に実体を探します。
+- BetterleaksはHomebrewのv1を使います。v2がHomebrewに提供されたら、hookの引数をv2形式（`betterleaks stdin --git-diff --redact`）に更新して移行します。
+- hookの手動実行は `prek run --all-files` です。
