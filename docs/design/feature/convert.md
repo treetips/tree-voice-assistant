@@ -39,6 +39,7 @@
 ### ℹ️
 
 - ホバーするとpopoverに説明が表示される。
+
 - 以下のテキストが記述されていること。
 
   ```text
@@ -67,6 +68,7 @@
   - Small (English-only)
   - Tiny (Multilingual)
   - Tiny (English-only)
+- 言語は日本語に固定します。モデルは初回利用時に取得します。
 - 初期値は `Large v3 Turbo (compressed)` です。
 
 #### ℹ️
@@ -133,7 +135,14 @@
 - 選択肢は以下の通りです。
   - Qwen3-TTS-12Hz-1.7B
   - Qwen3-TTS-12Hz-0.6B
+  - Irodori-TTS-v4-Large
+  - Irodori-TTS-v4-Large-Quantized
+  - Irodori-TTS-v4.1-Small-MF
+  - Irodori-TTS-v4.1-Small
+  - Irodori-TTS-v4.1-Small-Quantized
 - 初期値は `Qwen3-TTS-12Hz-1.7B` です。
+- Irodori-TTSを選んだ場合は、事前に文字起こししておく必要があります（文字起こし結果が空では音声合成を実行できません）。Irodori-TTSを選んだ場合だけ、captionの入力欄を表示します。captionは任意で、入力した場合だけ合成時に渡します。
+- 合成方式（Qwen3-TTSとIrodori-TTSはそれぞれ別の外部プロセスで実行する点、モデルIDや引数）は [システム構成](../system.md) の音声合成を参照してください。
 
 #### ℹ️
 
@@ -162,6 +171,7 @@
 - 処理が完了すると、`出力フォルダ` に音声ファイルが出力されます。
 - 出力ファイル名は、 `${yyyyMMddHHmmss}.wav` とします。
 - 実行中は `スピーチテキストエリア` をreadonlyにし、処理が完了したら通常の状態に戻します。
+- 文字起こし・音声合成はそれぞれの実行ボタンから手動で実行し、文字起こしの完了で自動的に合成を開始することはありません。
 
 ### ✏️ 音声合成を再生
 

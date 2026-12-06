@@ -72,3 +72,13 @@ Conventional Commits 導入以前のコミット（`first commit` など）は�
 ## 同時進行
 
 - `git-worktree` を使い、サブエージェントで同時作業が可能な場合は実施する。ただし煩雑でミスが増えそうな場合は無理をしないこと。
+
+## commit時のチェック
+
+Markdownの整形と機密情報の漏洩チェックは手順に依存させず、commit時に自動で実行します。設定はリポジトリ直下の `prek.toml` で管理し、Git shimはリポジトリごとに `prek install` で `.git/hooks/pre-commit` へ設置します（Git LFSの既存フックはそのまま維持します）。開発ツールの導入は [システム構成](./system.md) の開発ツールの導入を参照してください。
+
+- `rumdl fmt` によるMarkdownのフォーマット。整形で差分が出た場合はcommitを中断し、変更を確認して再ステージします。
+- [Betterleaks](https://github.com/betterleaks/betterleaks) による機密情報チェック。検査対象はこのcommitが持ち込むステージ済み差分だけにし、全体の履歴走査は毎回行いません。全体の走査が必要なときは `tools/betterleaks.sh git .` で手動実行します。
+- ツールの起動は `tools/rumdl.sh` と `tools/betterleaks.sh` を経由します。GitHub DesktopなどのGUIからcommitするとhookプロセスのPATHにHomebrewのbinが含まれないため、環境変数（`RUMDL_BIN`・`BETTERLEAKS_BIN`）、PATH、既知のインストール先の順に実体を探すラッパーで起動できるようにします。
+- BetterleaksはHomebrewのv1を使います。v2がHomebrewに提供されたら、hookの引数をv2形式（`betterleaks stdin --git-diff --redact`）に更新して移行します。
+- hookの手動実行は `prek run --all-files` です。
