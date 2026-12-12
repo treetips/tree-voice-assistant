@@ -132,6 +132,9 @@ struct UpdateCardsToolbar: View { // swiftlint:disable:this type_body_length
                 ) {
                     updateCheck.restart(language: language)
                 }
+                if !updateCheck.isRestarting {
+                    closeButton()
+                }
             }
         }
     }
@@ -214,6 +217,12 @@ struct UpdateCardsToolbar: View { // swiftlint:disable:this type_body_length
             toolsUpdate.dismissCard()
         case .noUpdate:
             updateCheck.dismissCard()
+        case .readyToRestart:
+            // Why not 再起動待ちを閉じずに残すか: 完了ピルの閉じるボタンで消す操作がスクショのフローにあり、
+            // 閉じても次回確認で更新ありとして再表示されるため。
+            // Why not メッセージを残すか: About画面に準備完了の文言が残り、ボタンと不整合になるため。
+            updateCheck.message = ""
+            updateCheck.dismissCard()
         case .appInstallFailed:
             updateCheck.dismissCard()
             // Why not アプリ失敗だけを閉じるか: 統合カードの再実行対象に残るツール通知も同じ操作で閉じるため。
@@ -233,7 +242,7 @@ struct UpdateCardsToolbar: View { // swiftlint:disable:this type_body_length
                 break
             }
         default:
-            // 実行中・再起動待ちは閉じず、進捗と再起動操作を失わないようにする。
+            // 実行中は閉じず、進捗と操作を失わないようにする。
             return
         }
     }

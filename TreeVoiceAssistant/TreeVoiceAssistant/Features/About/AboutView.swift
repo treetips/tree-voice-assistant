@@ -15,10 +15,10 @@ struct AboutView: View {
         self.controller = controller
     }
 
-    /// 確認中・インストール中の状態に応じたボタン文言。
+    /// 確認中・インストール中・再起動待ちの状態に応じたボタン文言。
     private var installButtonTitle: String {
         if controller.isRestarting { return t("a.restarting") }
-        if controller.isReadyToRestart { return t("nav.updateReady") }
+        if controller.isReadyToRestart { return t("nav.restart") }
         if controller.isInstalling { return t("a.installing") }
         if controller.isChecking { return t("a.checking") }
         return t("a.check")
@@ -95,9 +95,16 @@ struct AboutView: View {
                         .padding(.vertical, 4)
                         GlassCTAButton(
                             title: installButtonTitle,
-                            disabled: !controller.canCheckForUpdates
+                            disabled: controller.isReadyToRestart
+                                ? controller.isRestarting || controller.isConversionRunning
+                                : !controller.canCheckForUpdates
                         ) {
-                            controller.checkForUpdate(language: lang)
+                            // Why not 再起動待ちでも確認ボタンにするか: ダイアログ表示中は完了ピルが覆われて押せず、行き止まりになるため。
+                            if controller.isReadyToRestart {
+                                controller.restart(language: lang)
+                            } else {
+                                controller.checkForUpdate(language: lang)
+                            }
                         }
                         if !controller.message.isEmpty {
                             Text(controller.message)
