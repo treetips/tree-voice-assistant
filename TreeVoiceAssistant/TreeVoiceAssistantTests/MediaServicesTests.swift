@@ -61,11 +61,9 @@ struct MediaServicesTests {
         try FileManager.default.createDirectory(at: success, withIntermediateDirectories: true)
         touch(success.appendingPathComponent("b.mp3"))
         touch(success.appendingPathComponent("a.mp3"))
-        let userSuccess = user.appendingPathComponent("success", isDirectory: true)
-        try FileManager.default.createDirectory(at: userSuccess, withIntermediateDirectories: true)
-        touch(userSuccess.appendingPathComponent("mine.wav"))
-        let service = SoundService(bundledBaseURL: bundled, userBaseURL: user)
-        let list = service.listSounds(success: true)
+        touch(user.appendingPathComponent("mine.wav"))
+        let service = SoundService(bundledBaseURL: bundled)
+        let list = service.listSounds(success: true, in: user)
         #expect(list.map { $0.name } == ["a.mp3", "b.mp3", "mine.wav"])
         #expect(service.resolveSelected("b.mp3", options: list) == "b.mp3")
         #expect(service.resolveSelected("gone.mp3", options: list) == "a.mp3")
@@ -77,17 +75,13 @@ struct MediaServicesTests {
         let success = bundled.appendingPathComponent("success", isDirectory: true)
         try FileManager.default.createDirectory(at: success, withIntermediateDirectories: true)
         touch(success.appendingPathComponent("sample.mp3"))
-        let userSuccess = user.appendingPathComponent("success", isDirectory: true)
-        try FileManager.default.createDirectory(at: userSuccess, withIntermediateDirectories: true)
-        touch(userSuccess.appendingPathComponent("user1.mp3"))
-        touch(userSuccess.appendingPathComponent("user2.mp3"))
-        let service = SoundService(bundledBaseURL: bundled, userBaseURL: user)
-        // ランダム無効時は選択中のサウンド
-        let fixed = service.resolvePlaybackOption(success: true, name: "sample.mp3", random: false)
+        touch(user.appendingPathComponent("user1.mp3"))
+        touch(user.appendingPathComponent("user2.mp3"))
+        let service = SoundService(bundledBaseURL: bundled)
+        let fixed = service.resolvePlaybackOption(success: true, name: "sample.mp3", random: false, in: user)
         #expect(fixed?.name == "sample.mp3")
-        // ランダム有効時は同梱サンプルが選ばれない
         for _ in 0..<20 {
-            let chosen = service.resolvePlaybackOption(success: true, name: "sample.mp3", random: true)
+            let chosen = service.resolvePlaybackOption(success: true, name: "sample.mp3", random: true, in: user)
             #expect(chosen?.name == "user1.mp3" || chosen?.name == "user2.mp3")
         }
     }
@@ -98,16 +92,19 @@ struct MediaServicesTests {
         let success = bundled.appendingPathComponent("success", isDirectory: true)
         try FileManager.default.createDirectory(at: success, withIntermediateDirectories: true)
         touch(success.appendingPathComponent("sample.mp3"))
-        let service = SoundService(bundledBaseURL: bundled, userBaseURL: user)
-        let chosen = service.resolvePlaybackOption(success: true, name: "sample.mp3", random: true)
+        let service = SoundService(bundledBaseURL: bundled)
+        let chosen = service.resolvePlaybackOption(success: true, name: "sample.mp3", random: true, in: user)
         #expect(chosen?.name == "sample.mp3")
+        let missing = service.resolvePlaybackOption(success: true, name: "gone.mp3", random: false, in: user)
+        #expect(missing?.name == "sample.mp3")
+        #expect(missing?.isBundled == true)
     }
 
     @Test("空の一覧は現状維持")
     func emptyResolvesToCurrent() throws {
         let (bundled, user) = try makeDirs()
-        let service = SoundService(bundledBaseURL: bundled, userBaseURL: user)
-        #expect(service.listSounds(success: true).isEmpty)
+        let service = SoundService(bundledBaseURL: bundled)
+        #expect(service.listSounds(success: true, in: user).isEmpty)
         #expect(service.resolveSelected("", options: []) == "")
     }
 }

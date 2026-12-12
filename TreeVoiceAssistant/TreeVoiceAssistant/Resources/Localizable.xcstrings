@@ -1092,13 +1092,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Place audio files under .config/tree-voice-assistant/sounds/error to select your own files. Sample sounds are from https://soundeffect-lab.info/."
+            "value": "Select a sound file in the error sound folder. The default folder is Music. Sample sounds are from https://soundeffect-lab.info/."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": ".config/tree-voice-assistant/sounds/error 配下に音声ファイルを配置すると、自分が用意したファイルを選択することができます。サンプル音声は「効果音ラボ https://soundeffect-lab.info/」を利用しています。"
+            "value": "失敗時サウンドフォルダのサウンドファイルを選択できます。初期値はミュージックフォルダです。サンプル音声は「効果音ラボ https://soundeffect-lab.info/」を利用しています。"
           }
         }
       }
@@ -1164,13 +1164,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Place audio files under .config/tree-voice-assistant/sounds/success to select your own files. Sample sounds are from https://soundeffect-lab.info/."
+            "value": "Select a sound file in the success sound folder. The default folder is Music. Sample sounds are from https://soundeffect-lab.info/."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": ".config/tree-voice-assistant/sounds/success 配下に音声ファイルを配置すると、自分が用意したファイルを選択することができます。サンプル音声は「効果音ラボ https://soundeffect-lab.info/」を利用しています。"
+            "value": "成功時サウンドフォルダのサウンドファイルを選択できます。初期値はミュージックフォルダです。サンプル音声は「効果音ラボ https://soundeffect-lab.info/」を利用しています。"
           }
         }
       }
@@ -2162,6 +2162,60 @@
           "stringUnit": {
             "state": "translated",
             "value": "モデルのダウンロード中…"
+          }
+        }
+      }
+    },
+    "s.successSoundFolder": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Success Sound Folder"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "成功時のサウンドフォルダ"
+          }
+        }
+      }
+    },
+    "s.errorSoundFolder": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error Sound Folder"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "失敗時のサウンドフォルダ"
+          }
+        }
+      }
+    },
+    "s.help.soundFolder": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose the sound folder. After adding files to the folder, press Refresh to show them in the dropdown. If the folder has no sound files, the sample sounds are used."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サウンドフォルダを選択します。フォルダにファイルを追加したら「反映」を押すとプルダウンに表示されます。フォルダにサウンドファイルが無い場合はサンプルサウンドが使われます。"
           }
         }
       }

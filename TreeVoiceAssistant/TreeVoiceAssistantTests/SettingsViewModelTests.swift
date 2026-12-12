@@ -23,7 +23,7 @@ struct SettingsViewModelTests {
         try store.save(file)
         let viewModel = SettingsViewModel(
             store: store,
-            soundService: SoundService(userBaseURL: dir.appendingPathComponent("sounds", isDirectory: true))
+            soundService: SoundService()
         )
         #expect(viewModel.successSoundRandom == true)
         #expect(viewModel.errorSoundRandom == true)
@@ -34,7 +34,7 @@ struct SettingsViewModelTests {
         let (store, dir) = try makeEnv()
         let viewModel = SettingsViewModel(
             store: store,
-            soundService: SoundService(userBaseURL: dir.appendingPathComponent("sounds", isDirectory: true))
+            soundService: SoundService()
         )
         viewModel.successSound = "user.mp3"
         viewModel.successSoundRandom = true
@@ -58,7 +58,7 @@ struct SettingsViewModelTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let viewModel = SettingsViewModel(
             store: store,
-            soundService: SoundService(userBaseURL: dir.appendingPathComponent("sounds", isDirectory: true))
+            soundService: SoundService()
         )
         #expect(viewModel.wallpaperFolderPath == SettingsViewModel.defaultWallpaperFolderPath)
         #expect(viewModel.wallpaperFolderPath.contains("Pictures"))
@@ -73,5 +73,28 @@ struct SettingsViewModelTests {
         let saved = try store.load(maxParallel: 8)
         #expect(saved.settings.wallpaperFolderPath == folder.path)
         #expect(saved.settings.wallpaper == "new.png")
+    }
+
+    @Test("サウンドフォルダの既定値と反映、無ければサンプルへ寄せる")
+    func soundFolderDefaultAndRefresh() throws {
+        let (store, dir) = try makeEnv()
+        let folder = dir.appendingPathComponent("sfx", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let viewModel = SettingsViewModel(store: store)
+        #expect(viewModel.successSoundFolderPath.contains("Music"))
+        #expect(viewModel.errorSoundFolderPath.contains("Music"))
+        viewModel.setSuccessSoundFolder(folder)
+        #expect(!viewModel.successSounds.isEmpty)
+        #expect(viewModel.successSounds.allSatisfy { $0.isBundled })
+        #expect(viewModel.successSound == viewModel.successSounds[0].name)
+        try "x".write(
+            to: folder.appendingPathComponent("mine.mp3", isDirectory: false), atomically: true, encoding: .utf8)
+        viewModel.refreshSounds(success: true)
+        #expect(viewModel.successSounds.contains { $0.name == "mine.mp3" && !$0.isBundled })
+        viewModel.successSound = "mine.mp3"
+        viewModel.flushSaves()
+        let saved = try store.load(maxParallel: 8)
+        #expect(saved.settings.successSoundFolderPath == folder.path)
+        #expect(saved.settings.successSound == "mine.mp3")
     }
 }
