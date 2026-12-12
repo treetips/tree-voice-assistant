@@ -2,9 +2,12 @@ import SwiftUI
 
 /// 流光デザインの背景。虹色の光が縁を巡り、外側へ柔らかく滲む。
 /// 背景として重ねるだけなので、対象要素のレイアウトは一切変えない。
+/// borderOnly の場合は地を描かず、既存デザインの上に縁の光だけを重ねる。
 /// 詳細な仕様はグローバルスキル flowing-light-design を参照。
 struct FlowingLightBackground<S: InsettableShape>: View {
     var shape: S
+    /// 地を描かず縁の光だけを描くか。既存の背景を持つ要素へ縁だけ重ねる場合に使う。
+    var borderOnly: Bool = false
     @State private var rotating = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -32,15 +35,17 @@ struct FlowingLightBackground<S: InsettableShape>: View {
             shape.strokeBorder(gradient, lineWidth: 3)
                 .blur(radius: 6)
                 .opacity(0.85)
-            // 黒い地。文字とアイコンは白で置く前提。
-            shape.fill(Color.black.opacity(0.88))
-            shape.fill(
-                LinearGradient(
-                    colors: [Color.white.opacity(0.14), Color.clear],
-                    startPoint: .top,
-                    endPoint: .bottom
+            if !borderOnly {
+                // 黒い地。文字とアイコンは白で置く前提。
+                shape.fill(Color.black.opacity(0.88))
+                shape.fill(
+                    LinearGradient(
+                        colors: [Color.white.opacity(0.14), Color.clear],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
                 )
-            )
+            }
             // 縁の光。角度グラデーションを回転させ、虹色が縁を巡る。
             shape.strokeBorder(gradient, lineWidth: 2)
         }

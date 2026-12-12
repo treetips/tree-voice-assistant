@@ -49,7 +49,8 @@ struct UpdateCardsToolbar: View { // swiftlint:disable:this type_body_length
         toolbarPill(
             tint: .blue,
             opacity: GlassStyle.updateCardBlueTintOpacity,
-            textColor: statusTextColor
+            textColor: statusTextColor,
+            showsFlowingBorder: true
         ) {
             HStack(spacing: 8) {
                 statusIcon(availability.systemImage, color: .blue)
@@ -251,6 +252,7 @@ struct UpdateCardsToolbar: View { // swiftlint:disable:this type_body_length
         tint: Color,
         opacity: Double,
         textColor: Color,
+        showsFlowingBorder: Bool = false,
         combineAccessibility: Bool = false,
         @ViewBuilder content: () -> Content
     ) -> some View {
@@ -262,6 +264,15 @@ struct UpdateCardsToolbar: View { // swiftlint:disable:this type_body_length
             .padding(.top, 4)
             .frame(minHeight: 36)
             .glassEffect(.regular.tint(tint.opacity(opacity)), in: Capsule())
+            // Why not 流光の黒い地まで置き換えるか: 更新ありの既存デザイン（ガラス地・青tint・文字色）を踏襲し、
+            // 縁の光だけを追加するため。overlayなのでサイズも変わらない。
+            .overlay {
+                if showsFlowingBorder {
+                    FlowingLightBackground(shape: Capsule(), borderOnly: true)
+                        .accessibilityHidden(true)
+                        .allowsHitTesting(false)
+                }
+            }
             // Why not 圧縮に任せるか: 本文と操作部を失わず、Rex風の固有サイズを保つため。
             .fixedSize(horizontal: true, vertical: true)
             .accessibilityElement(children: combineAccessibility ? .combine : .contain)
