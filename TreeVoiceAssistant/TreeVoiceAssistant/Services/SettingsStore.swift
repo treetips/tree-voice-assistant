@@ -60,6 +60,10 @@ struct ScreenSettings: Codable, Equatable {
     var errorSound: String
     /// 成功時サウンドをランダム再生するか (checkbox label: ランダム).
     var successSoundRandom: Bool = false
+    /// 成功時サウンドフォルダのパス。空の場合はミュージックフォルダを使う。
+    var successSoundFolderPath: String = ""
+    /// 失敗時サウンドフォルダのパス。空の場合はミュージックフォルダを使う。
+    var errorSoundFolderPath: String = ""
     /// 失敗時サウンドをランダム再生するか (checkbox label: ランダム).
     var errorSoundRandom: Bool = false
     var language: String
@@ -105,6 +109,7 @@ struct ScreenSettings: Codable, Equatable {
     enum CodingKeys: String, CodingKey {
         case showOsNotification, playSound, successSound, errorSound, successSoundRandom
         case errorSoundRandom, language
+        case successSoundFolderPath, errorSoundFolderPath
         case appearance, fontSize, wallpaper, wallpaperFolderPath, wallpaperOpacity, wallpaperBackgroundColor
         case wallpaperRandom, wallpaperShuffle, wallpaperShuffleEnabled, randomWallpaper
         case shuffleWallpaper, shuffleEnabled, isRandom, isShuffle
@@ -118,6 +123,8 @@ struct ScreenSettings: Codable, Equatable {
         successSound = ""
         errorSound = ""
         successSoundRandom = false
+        successSoundFolderPath = ""
+        errorSoundFolderPath = ""
         errorSoundRandom = false
         language = ""
         appearance = AppearanceMode.auto.rawValue
@@ -155,6 +162,8 @@ struct ScreenSettings: Codable, Equatable {
         successSound = try container.decodeIfPresent(String.self, forKey: .successSound) ?? ""
         errorSound = try container.decodeIfPresent(String.self, forKey: .errorSound) ?? ""
         successSoundRandom = try container.decodeIfPresent(Bool.self, forKey: .successSoundRandom) ?? false
+        successSoundFolderPath = try container.decodeIfPresent(String.self, forKey: .successSoundFolderPath) ?? ""
+        errorSoundFolderPath = try container.decodeIfPresent(String.self, forKey: .errorSoundFolderPath) ?? ""
         errorSoundRandom = try container.decodeIfPresent(Bool.self, forKey: .errorSoundRandom) ?? false
         language = try container.decodeIfPresent(String.self, forKey: .language) ?? ""
         appearance = try container.decodeIfPresent(String.self, forKey: .appearance) ?? AppearanceMode.auto.rawValue

@@ -52,7 +52,7 @@ struct SnapshotTests {
         let paths = tempPaths()
         return SettingsViewModel(
             store: SettingsStore(paths: paths),
-            soundService: SoundService(paths: paths),
+            soundService: SoundService(),
             wallpaperService: WallpaperService()
         )
     }
@@ -85,6 +85,14 @@ struct SnapshotTests {
     func settingsBasicContent() throws {
         try render(name: "settings-basic-content.png", size: CGSize(width: 760, height: 620)) {
             SettingsView(viewModel: makeSettings(), group: .basic).content
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+    }
+
+    @Test("設定内容（変換終了時アクション・ScrollViewなし）")
+    func settingsActionContent() throws {
+        try render(name: "settings-action-content.png", size: CGSize(width: 760, height: 640)) {
+            SettingsView(viewModel: makeSettings(), group: .action).content
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
     }

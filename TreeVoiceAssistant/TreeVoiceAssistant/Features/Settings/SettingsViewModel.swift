@@ -1,3 +1,4 @@
+// swiftlint:disable file_length
 import AppKit
 import AVFoundation
 import Foundation
@@ -25,6 +26,67 @@ final class SettingsViewModel { // swiftlint:disable:this type_body_length
     /// 失敗時サウンドをランダム再生するか (checkbox label: ランダム)。
     var errorSoundRandom: Bool = false {
         didSet { scheduleSave() }
+    }
+    /// 成功時サウンドフォルダ。変更したらプルダウンを再取得する。
+    var successSoundFolderPath: String = SoundService.defaultUserFolderURL.path {
+        didSet {
+            scheduleSave()
+            refreshSounds(success: true)
+        }
+    }
+    /// 失敗時サウンドフォルダ。変更したらプルダウンを再取得する。
+    var errorSoundFolderPath: String = SoundService.defaultUserFolderURL.path {
+        didSet {
+            scheduleSave()
+            refreshSounds(success: false)
+        }
+    }
+
+    /// 現在の成功時サウンドフォルダURL。
+    var successSoundFolderURL: URL {
+        SoundService.resolvedFolderURL(
+            savedPath: successSoundFolderPath, selectedSound: successSound,
+            legacyFolder: legacySoundFolder(success: true))
+    }
+
+    /// 現在の失敗時サウンドフォルダURL。
+    var errorSoundFolderURL: URL {
+        SoundService.resolvedFolderURL(
+            savedPath: errorSoundFolderPath, selectedSound: errorSound, legacyFolder: legacySoundFolder(success: false))
+    }
+
+    /// 旧バージョンのサウンド配置フォルダ。
+    private func legacySoundFolder(success: Bool) -> URL {
+        AppPaths().userSoundsURL.appendingPathComponent(success ? "success" : "error", isDirectory: true)
+    }
+
+    /// サウンドフォルダを切り替える。
+    func setSuccessSoundFolder(_ url: URL) {
+        successSoundFolderPath = url.path
+    }
+
+    func setErrorSoundFolder(_ url: URL) {
+        errorSoundFolderPath = url.path
+    }
+
+    /// 指定フォルダのサウンドを再取得し、プルダウンへ反映する。
+    /// フォルダにファイルが無い場合は同梱サンプルへ寄せる。
+    func refreshSounds(success: Bool) {
+        let folder = success ? successSoundFolderURL : errorSoundFolderURL
+        let options = soundService.listSounds(success: success, in: folder)
+        // Why not 読めないときも解決し直すか: 外付け未接続などで選択中のサウンドを失い、保存までされるため。
+        let folderAvailable = FileManager.default.fileExists(atPath: folder.path)
+        if success {
+            successSounds = options
+            guard folderAvailable else { return }
+            let resolved = soundService.resolveSelected(successSound, options: options)
+            if resolved != successSound { successSound = resolved }
+        } else {
+            errorSounds = options
+            guard folderAvailable else { return }
+            let resolved = soundService.resolveSelected(errorSound, options: options)
+            if resolved != errorSound { errorSound = resolved }
+        }
     }
     var successSounds: [SoundOption] = []
     var errorSounds: [SoundOption] = []
@@ -258,7 +320,7 @@ final class SettingsViewModel { // swiftlint:disable:this type_body_length
     ) {
         let paths = AppPaths()
         self.store = store ?? SettingsStore(paths: paths)
-        self.soundService = soundService ?? SoundService(paths: paths)
+        self.soundService = soundService ?? SoundService()
         self.wallpaperService = wallpaperService ?? WallpaperService()
         self.notificationService = notificationService ?? NotificationService()
         load()
@@ -282,18 +344,20 @@ final class SettingsViewModel { // swiftlint:disable:this type_body_length
         fontSize = saved.fontSize
         wallpaperOpacity = saved.wallpaperOpacity
         wallpaperBackgroundColorHex = saved.wallpaperBackgroundColor
-        successSounds = soundService.listSounds(success: true).map {
-            SoundOption(name: $0.name, isBundled: $0.isBundled)
-        }
-        errorSounds = soundService.listSounds(success: false).map {
-            SoundOption(name: $0.name, isBundled: $0.isBundled)
-        }
-        successSound = soundService.resolveSelected(
-            saved.successSound, options: successSounds
-        )
-        errorSound = soundService.resolveSelected(
-            saved.errorSound, options: errorSounds
-        )
+        successSoundFolderPath = SoundService.resolvedFolderURL(
+            savedPath: saved.successSoundFolderPath,
+            selectedSound: saved.successSound,
+            legacyFolder: legacySoundFolder(success: true)
+        ).path
+        errorSoundFolderPath = SoundService.resolvedFolderURL(
+            savedPath: saved.errorSoundFolderPath,
+            selectedSound: saved.errorSound,
+            legacyFolder: legacySoundFolder(success: false)
+        ).path
+        successSound = saved.successSound
+        errorSound = saved.errorSound
+        refreshSounds(success: true)
+        refreshSounds(success: false)
         successSoundRandom = saved.successSoundRandom
         errorSoundRandom = saved.errorSoundRandom
         wallpaperFolderPath = Self.initialWallpaperFolderPath(saved: saved, paths: AppPaths())
@@ -312,6 +376,8 @@ final class SettingsViewModel { // swiftlint:disable:this type_body_length
         updated.settings.successSound = successSound
         updated.settings.errorSound = errorSound
         updated.settings.successSoundRandom = successSoundRandom
+        updated.settings.successSoundFolderPath = successSoundFolderPath
+        updated.settings.errorSoundFolderPath = errorSoundFolderPath
         updated.settings.errorSoundRandom = errorSoundRandom
         updated.settings.language = language
         updated.settings.appearance = appearance
@@ -385,9 +451,10 @@ final class SettingsViewModel { // swiftlint:disable:this type_body_length
     }
 
     private func play(name: String, success: Bool) {
-        let options = soundService.listSounds(success: success)
-        guard let option = options.first(where: { $0.name == name }),
-              let player = soundService.makePlayer(for: option)
+        let folder = success ? successSoundFolderURL : errorSoundFolderURL
+        guard let option = soundService.resolvePlaybackOption(
+                success: success, name: name, random: false, in: folder),
+              let player = soundService.makePlayer(for: option, in: folder)
         else { return }
         audioPlayer = player
         player.play()

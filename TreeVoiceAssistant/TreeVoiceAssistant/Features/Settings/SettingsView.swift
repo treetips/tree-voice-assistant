@@ -49,6 +49,22 @@ struct SettingsView: View { // swiftlint:disable:this type_body_length
         }
     }
 
+    /// サウンドフォルダの選択。
+    private func selectSoundFolder(success: Bool) {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = false
+        panel.canChooseDirectories = true
+        panel.allowsMultipleSelection = false
+        panel.directoryURL = success ? viewModel.successSoundFolderURL : viewModel.errorSoundFolderURL
+        if panel.runModal() == .OK, let url = panel.url {
+            if success {
+                viewModel.setSuccessSoundFolder(url)
+            } else {
+                viewModel.setErrorSoundFolder(url)
+            }
+        }
+    }
+
     /// 背景画像フォルダの選択。
     private func selectWallpaperFolder() {
         let panel = NSOpenPanel()
@@ -67,6 +83,8 @@ struct SettingsView: View { // swiftlint:disable:this type_body_length
         }
         .onAppear {
             viewModel.refreshWallpapers()
+            viewModel.refreshSounds(success: true)
+            viewModel.refreshSounds(success: false)
         }
     }
 
@@ -89,6 +107,28 @@ struct SettingsView: View { // swiftlint:disable:this type_body_length
                             .gridCellColumns(2)
                         }
                         GridRow {
+                            Text(t("s.successSoundFolder")).appFont(.body)
+                            HStack(spacing: 8) {
+                                Text(viewModel.successSoundFolderPath)
+                                    .appFont(.body)
+                                    .lineLimit(1)
+                                    .truncationMode(.middle)
+                                Button(t("v.folderButton")) {
+                                    selectSoundFolder(success: true)
+                                }
+                                .appFont(.body)
+                                Button {
+                                    viewModel.refreshSounds(success: true)
+                                } label: {
+                                    Image(systemName: "arrow.clockwise")
+                                }
+                                .help(t("s.wallpaperRefresh"))
+                                .accessibilityLabel(Text(t("s.wallpaperRefresh")))
+                                Spacer()
+                                HelpPopover(text: t("s.help.soundFolder"))
+                            }
+                        }
+                        GridRow {
                             Text(t("s.successSound")).appFont(.body)
                             HStack {
                                 soundPicker(
@@ -109,6 +149,28 @@ struct SettingsView: View { // swiftlint:disable:this type_body_length
                                 .disabled(viewModel.successSoundRandom || viewModel.successSound.isEmpty)
                                 Spacer()
                                 HelpPopover(text: t("s.help.successSound"))
+                            }
+                        }
+                        GridRow {
+                            Text(t("s.errorSoundFolder")).appFont(.body)
+                            HStack(spacing: 8) {
+                                Text(viewModel.errorSoundFolderPath)
+                                    .appFont(.body)
+                                    .lineLimit(1)
+                                    .truncationMode(.middle)
+                                Button(t("v.folderButton")) {
+                                    selectSoundFolder(success: false)
+                                }
+                                .appFont(.body)
+                                Button {
+                                    viewModel.refreshSounds(success: false)
+                                } label: {
+                                    Image(systemName: "arrow.clockwise")
+                                }
+                                .help(t("s.wallpaperRefresh"))
+                                .accessibilityLabel(Text(t("s.wallpaperRefresh")))
+                                Spacer()
+                                HelpPopover(text: t("s.help.soundFolder"))
                             }
                         }
                         GridRow {
