@@ -38,7 +38,7 @@
 
 ## 画面構成
 
-- サイドナビは「音声変換」「設定」「About」の3つです（[サイドナビ](./feature/sidenavi.md)参照）。
+- 画面上部のタブに「音声変換」を表示します。設定とAboutはタイトルバー右端のアイコンから開く設定ダイアログにあります。
 - 実装はUIから始め、その後実処理を配線しました。
 
 ## サウンドの再生
@@ -77,9 +77,7 @@
   - jq
 
   git hooksの設置は[Git運用ルール](./git.md)のcommit時チェック参照。
-
 - `setup.sh` は `.vscode/extensions.json` の `recommendations` を `jq` で列挙し、`code --install-extension` で全件導入します。導入済み拡張はスキップします。
-
 - VSCode拡張の正は `.vscode/extensions.json` です。
 
 ## Build & TestのCI

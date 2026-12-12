@@ -12,7 +12,6 @@ struct AppPathsTests {
         let paths = AppPaths(baseURL: base)
         #expect(paths.settingsFileURL.path.hasSuffix(".config/tree-voice-assistant/settings.json"))
         #expect(paths.userSoundsURL.path.contains("tree-voice-assistant"))
-        #expect(paths.userWallpaperURL.path.contains("tree-voice-assistant"))
         #expect(paths.modelsURL == base.appendingPathComponent("models", isDirectory: true))
         #expect(paths.hfHubURL == base.appendingPathComponent("models/hf-hub", isDirectory: true))
     }

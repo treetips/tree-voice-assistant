@@ -40,6 +40,64 @@ final class SettingsViewModel { // swiftlint:disable:this type_body_length
     var wallpaper: String = WallpaperSelection.noneName {
         didSet { scheduleSave() }
     }
+    /// 背景画像フォルダ。変更したらプルダウンを再取得する。
+    var wallpaperFolderPath: String = SettingsViewModel.defaultWallpaperFolderPath {
+        didSet {
+            scheduleSave()
+            refreshWallpapers()
+        }
+    }
+
+    /// 背景画像フォルダの初期値。OSの写真フォルダ（macOSならピクチャ）。
+    nonisolated static var defaultWallpaperFolderURL: URL {
+        FileManager.default.urls(for: .picturesDirectory, in: .userDomainMask).first
+            ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Pictures", isDirectory: true)
+    }
+
+    nonisolated static var defaultWallpaperFolderPath: String {
+        defaultWallpaperFolderURL.path
+    }
+
+    /// 現在の背景画像フォルダURL。
+    var wallpaperFolderURL: URL {
+        wallpaperFolderPath.isEmpty
+            ? Self.defaultWallpaperFolderURL
+            : URL(fileURLWithPath: wallpaperFolderPath, isDirectory: true)
+    }
+
+    /// 背景画像フォルダのファイルを再取得し、プルダウンへ反映する。
+    /// フォルダへ追加したファイルは、ダイアログを開き直すかこの反映で表示する。
+    func refreshWallpapers() {
+        // Why not フォルダが読めないときも解決し直すか: 外付け未接続などで選択中の壁紙を失い、保存までされるため。
+        guard FileManager.default.fileExists(atPath: wallpaperFolderPath) else {
+            wallpapers = [WallpaperOption(name: WallpaperSelection.noneName)]
+            return
+        }
+        let files = wallpaperService.listWallpapers(in: wallpaperFolderURL)
+        wallpapers = [WallpaperOption(name: WallpaperSelection.noneName)] + files
+        let resolved = wallpaperService.resolveSelected(wallpaper, options: files)
+        // Why not 常に代入するか: 値が同じでもdidSetで保存が走り、開いただけで設定ファイルを書き換えるため。
+        if resolved != wallpaper {
+            wallpaper = resolved
+        }
+    }
+
+    /// 背景画像フォルダを切り替える。
+    func setWallpaperFolder(_ url: URL) {
+        wallpaperFolderPath = url.path
+    }
+
+    /// 起動時のフォルダ初期値。旧バージョンの配置に選択中の画像があればそちらを引き継ぎ、無ければピクチャを使う。
+    /// Why not 常にピクチャ固定にするか: 旧配置のユーザ画像への選択が無言で失われるため。
+    nonisolated static func initialWallpaperFolderPath(saved: ScreenSettings, paths: AppPaths) -> String {
+        if !saved.wallpaperFolderPath.isEmpty { return saved.wallpaperFolderPath }
+        let legacyFolder = paths.configDirectoryURL.appendingPathComponent("wallpaper", isDirectory: true)
+        if saved.wallpaper != WallpaperSelection.noneName,
+           FileManager.default.fileExists(atPath: legacyFolder.appendingPathComponent(saved.wallpaper).path) {
+            return legacyFolder.path
+        }
+        return defaultWallpaperFolderPath
+    }
     var wallpaperRandom: Bool = false {
         didSet {
             scheduleSave()
@@ -201,7 +259,7 @@ final class SettingsViewModel { // swiftlint:disable:this type_body_length
         let paths = AppPaths()
         self.store = store ?? SettingsStore(paths: paths)
         self.soundService = soundService ?? SoundService(paths: paths)
-        self.wallpaperService = wallpaperService ?? WallpaperService(paths: paths)
+        self.wallpaperService = wallpaperService ?? WallpaperService()
         self.notificationService = notificationService ?? NotificationService()
         load()
     }
@@ -238,10 +296,9 @@ final class SettingsViewModel { // swiftlint:disable:this type_body_length
         )
         successSoundRandom = saved.successSoundRandom
         errorSoundRandom = saved.errorSoundRandom
-        // プルダウン先頭に「背景無し」を追加する。
-        wallpapers = [WallpaperOption(name: WallpaperSelection.noneName, isBundled: false)]
-            + wallpaperService.listWallpapers()
-        wallpaper = wallpaperService.resolveSelected(saved.wallpaper, options: wallpapers)
+        wallpaperFolderPath = Self.initialWallpaperFolderPath(saved: saved, paths: AppPaths())
+        wallpaper = saved.wallpaper
+        refreshWallpapers()
         // シャッフル設定を復元する。wallpapers設定後に代入し、タイマーが候補を参照できるようにする。
         wallpaperRandom = saved.wallpaperRandom
         wallpaperShuffleInterval = saved.wallpaperShuffleInterval
@@ -260,6 +317,7 @@ final class SettingsViewModel { // swiftlint:disable:this type_body_length
         updated.settings.appearance = appearance
         updated.settings.fontSize = fontSize
         updated.settings.wallpaper = wallpaper
+        updated.settings.wallpaperFolderPath = wallpaperFolderPath
         updated.settings.wallpaperOpacity = wallpaperOpacity
         updated.settings.wallpaperBackgroundColor = wallpaperBackgroundColorHex
         updated.settings.wallpaperRandom = wallpaperRandom
@@ -283,7 +341,7 @@ final class SettingsViewModel { // swiftlint:disable:this type_body_length
     /// 表示用の壁紙URLを解決する。「背景無し」選択時はnilを返す。
     func wallpaperFileURL() -> URL? {
         if wallpaper == WallpaperSelection.noneName { return nil }
-        return wallpaperService.fileURL(for: wallpaper)
+        return wallpaperService.fileURL(for: wallpaper, in: wallpaperFolderURL)
     }
 
     /// ランダム設定に応じてシャッフルタイマーを起動/停止する。
@@ -300,9 +358,9 @@ final class SettingsViewModel { // swiftlint:disable:this type_body_length
         }
     }
 
-    /// ユーザー壁紙の中からランダムに1枚を選択する。同梱壁紙は対象外。
+    /// 背景画像フォルダの中からランダムに1枚を選択する。
     private func performWallpaperShuffle() {
-        let candidates = wallpapers.filter { !$0.isBundled && $0.name != WallpaperSelection.noneName }
+        let candidates = wallpapers.filter { $0.name != WallpaperSelection.noneName }
         guard let chosen = candidates.randomElement() else { return }
         wallpaper = chosen.name
     }

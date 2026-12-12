@@ -1182,13 +1182,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Place image files under .config/tree-voice-assistant/wallpaper to select your own images."
+            "value": "Select an image file in the wallpaper folder. The default folder is Pictures."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": ".config/tree-voice-assistant/wallpaper 配下に背景画像ファイルを配置すると、自分が用意したファイルを選択することができます。"
+            "value": "背景画像フォルダの画像ファイルを選択できます。初期値はピクチャフォルダです。"
+          }
+        }
+      }
+    },
+    "s.help.wallpaperFolder": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose the wallpaper folder. After adding files to the folder, press Refresh to show them in the wallpaper dropdown."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "背景画像フォルダを選択します。フォルダにファイルを追加したら「反映」を押すと背景画像プルダウンに表示されます。"
           }
         }
       }
@@ -1405,6 +1423,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "背景画像"
+          }
+        }
+      }
+    },
+    "s.wallpaperFolder": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wallpaper Folder"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "背景画像フォルダ"
+          }
+        }
+      }
+    },
+    "s.wallpaperRefresh": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "反映"
           }
         }
       }

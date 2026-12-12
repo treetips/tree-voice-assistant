@@ -30,12 +30,14 @@ struct SettingsStoreTests {
         var file = try store.load(maxParallel: 8)
         file.settings.playSound = true
         file.settings.wallpaperOpacity = 0.4
+        file.settings.wallpaperFolderPath = "/tmp/wallpapers"
         file.convert.transcriptionText = "こんにちは"
         file.convert.outputFolderPath = "/tmp/out"
         try store.save(file)
         let reloaded = try store.load(maxParallel: 8)
         #expect(reloaded.settings.playSound == true)
         #expect(reloaded.settings.wallpaperOpacity == 0.4)
+        #expect(reloaded.settings.wallpaperFolderPath == "/tmp/wallpapers")
         #expect(reloaded.convert.transcriptionText == "こんにちは")
         #expect(reloaded.convert.outputFolderPath == "/tmp/out")
     }
