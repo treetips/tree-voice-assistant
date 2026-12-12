@@ -7,11 +7,12 @@ import SwiftUI
 /// 背景画像切替のクロスフェード時間（秒）。
 private let wallpaperCrossfadeSeconds: Double = 0.5
 
-/// 左サイドナビ＋右コンテンツ。
+/// 最上段タブ＋コンテンツ。設定とAboutはダイアログで開く。
 /// 背景に設定画面で選んだ壁紙（不透明度・背景色付き）を表示し、選択言語を適用する。
 /// 更新ダイアログは常時表示のここで出す（メニュー操作時も前面に表示するため）。
 struct RootView: View { // swiftlint:disable:this type_body_length
-    @State private var navigation: SidebarNavigation
+    @State private var navigation: MainNavigation
+    @Bindable var settingsDialog: SettingsDialogState
     @State private var settings: SettingsViewModel
     @State private var updateCheck: UpdateCheckController
     @State private var toolsUpdate: ToolsUpdateController
@@ -21,18 +22,22 @@ struct RootView: View { // swiftlint:disable:this type_body_length
     // 直前に背景画像の切替が起きた時刻。フェードの中断判定に使う。
     @State private var lastWallpaperChangeDate = Date.distantPast
     @State private var showUsageConsent = false
+    // ダイアログ表示中のEscキー監視。表示が終わったら必ず外す。
+    @State private var escapeKeyMonitor: Any?
     private let agreementStore = AgreementStore(paths: AppPaths())
 
     // @MainActorの状態は呼び出し側で生成して渡す。
     // 既定引数での生成は呼び出し元文脈の扱いになり、新しい toolchain で誤りになる。
     init(
-        navigation: SidebarNavigation,
+        navigation: MainNavigation,
+        settingsDialog: SettingsDialogState,
         settings: SettingsViewModel,
         updateCheck: UpdateCheckController,
         toolsUpdate: ToolsUpdateController,
         convertJobStore: ConvertJobStore
     ) {
         _navigation = State(initialValue: navigation)
+        self.settingsDialog = settingsDialog
         _settings = State(initialValue: settings)
         _updateCheck = State(initialValue: updateCheck)
         _toolsUpdate = State(initialValue: toolsUpdate)
@@ -40,58 +45,37 @@ struct RootView: View { // swiftlint:disable:this type_body_length
     }
 
     var body: some View {
-        NavigationSplitView {
-            VStack(alignment: .leading, spacing: 0) {
-                List(SidebarSelection.allCases, selection: $navigation.selection) { item in
-                    NavigationLink(value: item) {
-                        HStack(spacing: 6) {
-                            Label {
-                                Text(item.title(language: settings.language))
-                                    .font(AppTheme.font(.body, scale: fontScale))
-                            } icon: {
-                                if isItemRunning(item) {
-                                    SidebarLoadingIcon()
-                                } else {
-                                    Image(systemName: item.systemImage)
-                                }
-                            }
-                            if item == .convert, convertJobStore.isRunning {
-                                Spacer()
-                                Text(convertProgressLabel)
-                                    .font(AppTheme.font(.caption, scale: fontScale))
-                                    .foregroundStyle(Color.accentColor)
-                            }
-                        }
-                        .padding(.vertical, 8)
-                        .background(alignment: .bottom) {
-                            VStack(spacing: 0) {
-                                Spacer(minLength: 0)
-                                if item == .convert, convertJobStore.isRunning {
-                                    IndeterminateLinearBar()
-                                }
-                            }
-                        }
-                    }
+        ZStack {
+            backgroundColor
+            backgroundImage
+            VStack(spacing: 0) {
+                topTabBar
+                ZStack {
+                    detailContent
+                        .padding(.top, 8)
                 }
-                .navigationSplitViewColumnWidth(min: 180, ideal: 220)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-        } detail: {
-            ZStack {
-                backgroundColor
-                backgroundImage
-                detailContent
-                    .padding(.top, 12)
-                    .safeAreaInset(edge: .top, alignment: .trailing) {
-                        UpdateCardsToolbar(
-                            updateCheck: updateCheck,
-                            toolsUpdate: toolsUpdate,
-                            language: settings.language,
-                            fontScale: fontScale,
-                            colorScheme: appearanceScheme,
-                            toolsInstallEnabled: !convertJobStore.isRunning
-                        )
-                        .padding(.trailing, 12)
-                    }
+            // Why not 背景タップで遮るだけにするか: ポインタ以外にキーボードフォーカスが背後へ届くため。
+            .disabled(settingsDialog.isPresented)
+            if settingsDialog.isPresented {
+                settingsDialogOverlay
+            }
+        }
+        .toolbar {
+            ToolbarItemGroup(placement: .primaryAction) {
+                Button {
+                    settingsDialog.open(.basic)
+                } label: {
+                    Image(systemName: "gearshape")
+                }
+                .help(L10n.string("nav.settings", language: settings.language))
+                Button {
+                    settingsDialog.open(.about)
+                } label: {
+                    Image(systemName: "info.circle")
+                }
+                .help(L10n.string("nav.about", language: settings.language))
             }
         }
         .environment(\.locale, settings.effectiveLocale)
@@ -226,11 +210,10 @@ struct RootView: View { // swiftlint:disable:this type_body_length
         L10n.string("nav.running", language: settings.language)
     }
 
-    /// 実行中のメニューはアイコンをローディング表示に切り替える。
-    private func isItemRunning(_ item: SidebarSelection) -> Bool {
+    /// 実行中のタブはアイコンをローディング表示に切り替える。
+    private func isItemRunning(_ item: MainTab) -> Bool {
         switch item {
         case .convert: return convertJobStore.isRunning
-        case .settings, .about: return false
         }
     }
 
@@ -331,6 +314,67 @@ struct RootView: View { // swiftlint:disable:this type_body_length
 }
 
 extension RootView {
+    /// 最上段タブ。変換系画面だけを並べ、実行中はアイコンと進捗で状態を示す。
+    private var topTabBar: some View {
+        HStack(spacing: 4) {
+            ForEach(MainTab.allCases) { item in
+                let selected = navigation.selection == item
+                Button {
+                    navigation.selection = item
+                } label: {
+                    HStack(spacing: 6) {
+                        if isItemRunning(item) {
+                            TabLoadingIcon(tint: selected ? .white : .accentColor)
+                        } else {
+                            Image(systemName: item.systemImage)
+                        }
+                        Text(item.title(language: settings.language))
+                            .font(AppTheme.font(.body, scale: fontScale))
+                        if item == .convert, convertJobStore.isRunning {
+                            Text(convertProgressLabel)
+                                .font(AppTheme.font(.caption, scale: fontScale))
+                                .foregroundStyle(selected ? Color.white : Color.accentColor)
+                        }
+                    }
+                    .fontWeight(selected ? .semibold : .regular)
+                    .foregroundStyle(selected ? Color.white : Color.primary)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 7)
+                    .background(
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(selected ? Color.accentColor : Color(nsColor: .controlBackgroundColor))
+                    )
+                    .background(alignment: .bottom) {
+                        VStack(spacing: 0) {
+                            Spacer(minLength: 0)
+                            if item == .convert, convertJobStore.isRunning {
+                                IndeterminateLinearBar(tint: selected ? .white : .accentColor)
+                            }
+                        }
+                    }
+                    .contentShape(RoundedRectangle(cornerRadius: 8))
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
+            Spacer(minLength: 0)
+            UpdateCardsToolbar(
+                updateCheck: updateCheck,
+                toolsUpdate: toolsUpdate,
+                language: settings.language,
+                fontScale: fontScale,
+                colorScheme: appearanceScheme,
+                toolsInstallEnabled: !convertJobStore.isRunning
+            )
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(.ultraThinMaterial)
+        .overlay(alignment: .bottom) {
+            Divider()
+        }
+    }
+
     @ViewBuilder
     private var detailContent: some View {
         switch navigation.selection {
@@ -339,10 +383,70 @@ extension RootView {
                 jobStore: convertJobStore,
                 toolsReady: !toolsUpdate.isInstalling && !toolsUpdate.isChecking
             )
-        case .settings:
-            SettingsView(viewModel: settings)
-        case .about:
-            AboutView(controller: updateCheck)
+        }
+    }
+
+    /// 設定ダイアログのオーバーレイ表示。
+    /// シートはモーダルでダイアログ外を押しても閉じないため、背景のタップで閉じる形にする。
+    private var settingsDialogOverlay: some View {
+        ZStack {
+            Color.black.opacity(0.4)
+                .ignoresSafeArea()
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    settingsDialog.close()
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(L10n.string("a.close", language: settings.language)))
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction {
+                    settingsDialog.close()
+                }
+
+            SettingsDialogView(
+                state: settingsDialog,
+                settings: settings,
+                controller: updateCheck
+            )
+            .environment(\.locale, settings.effectiveLocale)
+            .preferredColorScheme(appearanceScheme)
+            .environment(\.sizeCategory, AppTheme.sizeCategory(for: settings.fontSize))
+            .environment(\.appFontScale, AppTheme.fontScale(for: settings.fontSize))
+            .background(Color(nsColor: .windowBackgroundColor))
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .overlay {
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(Color.secondary.opacity(0.3), lineWidth: 1)
+            }
+            .shadow(color: .black.opacity(0.35), radius: 24, y: 8)
+            .onExitCommand {
+                settingsDialog.close()
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .transition(.opacity.combined(with: .scale(scale: 0.98)))
+        // Why not onExitCommandだけにするか: フォーカス中のコントロールにEsckeyが奪われ、届かないため。
+        // ローカルモニタで先に受けて閉じ、イベントは消費する。
+        .onAppear {
+            if let escapeKeyMonitor {
+                NSEvent.removeMonitor(escapeKeyMonitor)
+            }
+            escapeKeyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [settingsDialog] event in
+                // Why not 無条件に閉じるか: 前面のシートやモーダルのEscを奪うとそちらが閉じなくなるため。
+                guard event.keyCode == 53,
+                      event.modifierFlags.isDisjoint(with: [.command, .control, .option]),
+                      NSApp.modalWindow == nil,
+                      NSApp.keyWindow?.attachedSheet == nil
+                else { return event }
+                settingsDialog.close()
+                return nil
+            }
+        }
+        .onDisappear {
+            if let escapeKeyMonitor {
+                NSEvent.removeMonitor(escapeKeyMonitor)
+            }
+            escapeKeyMonitor = nil
         }
     }
 }
@@ -353,13 +457,14 @@ private struct OutgoingWallpaper {
     let image: NSImage
 }
 
-/// 実行中メニュー用のローディングアイコン。
-private struct SidebarLoadingIcon: View {
+/// 実行中タブ用のローディングアイコン。
+private struct TabLoadingIcon: View {
+    var tint: Color = .accentColor
     @State private var spinning = false
 
     var body: some View {
         Image(systemName: "arrow.triangle.2.circlepath")
-            .foregroundStyle(Color.accentColor)
+            .foregroundStyle(tint)
             .rotationEffect(.degrees(spinning ? 360 : 0))
             .animation(.linear(duration: 1).repeatForever(autoreverses: false), value: spinning)
             .onAppear { spinning = true }
@@ -368,6 +473,7 @@ private struct SidebarLoadingIcon: View {
 
 /// 不確定の細いリニアバー。
 private struct IndeterminateLinearBar: View {
+    var tint: Color = .accentColor
     @State private var move = false
 
     var body: some View {
@@ -376,10 +482,10 @@ private struct IndeterminateLinearBar: View {
             let barWidth = max(width * 0.35, 24)
             ZStack(alignment: .leading) {
                 RoundedRectangle(cornerRadius: 1.5)
-                    .fill(Color.accentColor.opacity(0.25))
+                    .fill(tint.opacity(0.25))
                     .frame(height: 3)
                 RoundedRectangle(cornerRadius: 1.5)
-                    .fill(Color.accentColor)
+                    .fill(tint)
                     .frame(width: barWidth, height: 3)
                     .offset(x: move ? width - barWidth : 0)
                     .animation(
@@ -393,20 +499,16 @@ private struct IndeterminateLinearBar: View {
     }
 }
 
-private extension SidebarSelection {
+private extension MainTab {
     func title(language: String) -> String {
         switch self {
         case .convert: return L10n.string("nav.convert", language: language)
-        case .settings: return L10n.string("nav.settings", language: language)
-        case .about: return L10n.string("nav.about", language: language)
         }
     }
 
     var systemImage: String {
         switch self {
         case .convert: return "waveform"
-        case .settings: return "gearshape"
-        case .about: return "info.circle"
         }
     }
 }

@@ -1,12 +1,21 @@
+// swiftlint:disable file_length
 import AppKit
 import SwiftUI
 
-/// 設定画面。
+/// 設定の表示グループ。
+enum SettingsGroup {
+    case basic
+    case action
+}
+
+/// 設定画面。group を指定した場合はそのグループのカードだけを表示する。
 struct SettingsView: View { // swiftlint:disable:this type_body_length
     @State private var viewModel: SettingsViewModel
+    private let group: SettingsGroup?
 
-    init(viewModel: SettingsViewModel) {
+    init(viewModel: SettingsViewModel, group: SettingsGroup? = nil) {
         _viewModel = State(initialValue: viewModel)
+        self.group = group
     }
 
     @Environment(\.locale) private var locale
@@ -40,9 +49,30 @@ struct SettingsView: View { // swiftlint:disable:this type_body_length
         }
     }
 
+    /// 背景画像フォルダの選択。
+    private func selectWallpaperFolder() {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = false
+        panel.canChooseDirectories = true
+        panel.allowsMultipleSelection = false
+        panel.directoryURL = viewModel.wallpaperFolderURL
+        if panel.runModal() == .OK, let url = panel.url {
+            viewModel.setWallpaperFolder(url)
+        }
+    }
+
     var body: some View {
         ScrollView {
+            content
+        }
+        .onAppear {
+            viewModel.refreshWallpapers()
+        }
+    }
+
+    var content: some View {
             VStack(alignment: .leading, spacing: 16) {
+                if group != .basic {
                 GlassCard {
                     Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 8) {
                         GridRow {
@@ -110,7 +140,9 @@ struct SettingsView: View { // swiftlint:disable:this type_body_length
                     Text(t("s.group.action")).appFont(.headline)
                 }
                 .frame(maxWidth: .infinity)
+                }
 
+                if group != .action {
                 GlassCard {
                     Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 8) {
                         GridRow {
@@ -178,6 +210,28 @@ struct SettingsView: View { // swiftlint:disable:this type_body_length
                                     viewModel.fontSize = FontSizeOption.large.rawValue
                                 }
                                 Spacer()
+                            }
+                        }
+                        GridRow {
+                            Text(t("s.wallpaperFolder")).appFont(.body)
+                            HStack(spacing: 8) {
+                                Text(viewModel.wallpaperFolderPath)
+                                    .appFont(.body)
+                                    .lineLimit(1)
+                                    .truncationMode(.middle)
+                                Button(t("v.folderButton")) {
+                                    selectWallpaperFolder()
+                                }
+                                .appFont(.body)
+                                Button {
+                                    viewModel.refreshWallpapers()
+                                } label: {
+                                    Image(systemName: "arrow.clockwise")
+                                }
+                                .help(t("s.wallpaperRefresh"))
+                                .accessibilityLabel(Text(t("s.wallpaperRefresh")))
+                                Spacer()
+                                HelpPopover(text: t("s.help.wallpaperFolder"))
                             }
                         }
                         GridRow {
@@ -256,11 +310,11 @@ struct SettingsView: View { // swiftlint:disable:this type_body_length
                     Text(t("s.group.basic")).appFont(.headline)
                 }
                 .frame(maxWidth: .infinity)
+                }
             }
             .padding(.horizontal)
+            .padding(.top, 16)
             .padding(.bottom, 0)
-        }
-        .navigationTitle(t("nav.settings"))
     }
 
     /// 枠で囲んだラジオ風ボタン。ラベルの左にアイコンを表示する。

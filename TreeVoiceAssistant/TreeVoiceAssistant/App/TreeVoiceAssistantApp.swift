@@ -7,7 +7,8 @@ struct TreeVoiceAssistantApp: App {
     @State private var updateCheck = UpdateCheckController()
     @State private var toolsUpdate = ToolsUpdateController()
     @State private var settings = SettingsViewModel()
-    @State private var navigation = SidebarNavigation()
+    @State private var navigation = MainNavigation()
+    @State private var settingsDialog = SettingsDialogState()
     @State private var convertJobStore = ConvertJobStore()
 
     init() {
@@ -26,8 +27,8 @@ struct TreeVoiceAssistantApp: App {
     var body: some Scene {
         WindowGroup {
             RootView(
-                navigation: navigation, settings: settings, updateCheck: updateCheck,
-                toolsUpdate: toolsUpdate, convertJobStore: convertJobStore
+                navigation: navigation, settingsDialog: settingsDialog, settings: settings,
+                updateCheck: updateCheck, toolsUpdate: toolsUpdate, convertJobStore: convertJobStore
             )
             .frame(minWidth: 800, minHeight: 600)
         }
@@ -39,7 +40,7 @@ struct TreeVoiceAssistantApp: App {
                 }
                 .disabled(!updateCheck.canCheckForUpdates)
                 Button(L10n.string("menu.settings", language: settings.language)) {
-                    navigation.selection = .settings
+                    settingsDialog.open(.basic)
                 }
                 .keyboardShortcut(",")
                 Divider()

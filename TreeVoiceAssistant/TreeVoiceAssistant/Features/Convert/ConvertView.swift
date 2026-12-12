@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 /// 音声変換画面。
-/// 実行状態は共有の `ConvertJobStore` を参照するため、サイドナビ切替で
+/// 実行状態は共有の `ConvertJobStore` を参照するため、画面切替で
 /// Viewが再生成されても進捗・結果が維持される。
 struct ConvertView: View {
     @State private var viewModel: ConvertViewModel
@@ -59,8 +59,6 @@ struct ConvertView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Color.clear
-                    .frame(height: 1)
                 GlassCard {
                     AudioDropView(
                         isEnabled: inputEnabled,
@@ -142,7 +140,6 @@ struct ConvertView: View {
             .padding(.horizontal)
             .padding(.bottom, 0)
         }
-        .navigationTitle(t("nav.convert"))
     }
 }
 
@@ -157,7 +154,7 @@ private struct RunCancelButtons: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            GlassCTAButton(title: runTitle, disabled: runDisabled, action: runAction)
+            GlassCTAButton(title: runTitle, disabled: runDisabled, flowingLight: true, action: runAction)
             GlassCTAButton(title: cancelTitle, disabled: cancelDisabled, action: cancelAction)
         }
     }
@@ -300,7 +297,8 @@ private struct TtsSection: View {
                             title: jobStore.isSynthesizing
                                 ? viewModel.stageText(jobStore.synthesisStage, runningKey: "v.synthesizing")
                                 : text("v.label.ttsRun"),
-                            disabled: !toolsReady || !viewModel.canRunSynthesis
+                            disabled: !toolsReady || !viewModel.canRunSynthesis,
+                            flowingLight: true
                         ) {
                             viewModel.runSynthesis()
                         }

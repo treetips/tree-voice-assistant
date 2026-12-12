@@ -66,6 +66,8 @@ struct ScreenSettings: Codable, Equatable {
     var appearance: String
     var fontSize: String
     var wallpaper: String
+    /// 背景画像フォルダのパス。空の場合はピクチャフォルダを使う。
+    var wallpaperFolderPath: String = ""
     var wallpaperOpacity: Double
     var wallpaperBackgroundColor: String
     /// 壁紙をランダムにシャッフルするかどうか (checkbox label: ランダム).
@@ -103,7 +105,7 @@ struct ScreenSettings: Codable, Equatable {
     enum CodingKeys: String, CodingKey {
         case showOsNotification, playSound, successSound, errorSound, successSoundRandom
         case errorSoundRandom, language
-        case appearance, fontSize, wallpaper, wallpaperOpacity, wallpaperBackgroundColor
+        case appearance, fontSize, wallpaper, wallpaperFolderPath, wallpaperOpacity, wallpaperBackgroundColor
         case wallpaperRandom, wallpaperShuffle, wallpaperShuffleEnabled, randomWallpaper
         case shuffleWallpaper, shuffleEnabled, isRandom, isShuffle
         case wallpaperShuffleInterval, wallpaperShuffleMinutes, wallpaperRandomInterval
@@ -121,6 +123,7 @@ struct ScreenSettings: Codable, Equatable {
         appearance = AppearanceMode.auto.rawValue
         fontSize = FontSizeOption.standard.rawValue
         wallpaper = WallpaperSelection.noneName
+        wallpaperFolderPath = ""
         wallpaperOpacity = 1.0
         wallpaperBackgroundColor = "#1E1E1E"
         wallpaperRandom = false
@@ -157,6 +160,7 @@ struct ScreenSettings: Codable, Equatable {
         appearance = try container.decodeIfPresent(String.self, forKey: .appearance) ?? AppearanceMode.auto.rawValue
         fontSize = try container.decodeIfPresent(String.self, forKey: .fontSize) ?? FontSizeOption.standard.rawValue
         wallpaper = try container.decodeIfPresent(String.self, forKey: .wallpaper) ?? WallpaperSelection.noneName
+        wallpaperFolderPath = try container.decodeIfPresent(String.self, forKey: .wallpaperFolderPath) ?? ""
         wallpaperOpacity = try container.decodeIfPresent(Double.self, forKey: .wallpaperOpacity) ?? 1.0
         wallpaperBackgroundColor = try container.decodeIfPresent(String.self, forKey: .wallpaperBackgroundColor)
             ?? "#1E1E1E"

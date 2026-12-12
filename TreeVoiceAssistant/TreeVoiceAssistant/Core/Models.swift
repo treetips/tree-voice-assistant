@@ -1,12 +1,10 @@
 import Foundation
 
-// MARK: - Sidebar
+// MARK: - Main Tab
 
-/// 左サイドナビの選択肢。
-enum SidebarSelection: String, Hashable, Identifiable, CaseIterable {
+/// 最上段タブの選択肢。設定とAboutは設定ダイアログで開くためタブには含めない。
+enum MainTab: String, Hashable, Identifiable, CaseIterable {
     case convert
-    case settings
-    case about
 
     var id: String { rawValue }
 }
@@ -153,17 +151,13 @@ struct SoundOption: Identifiable, Hashable {
     }
 }
 
-/// 壁紙選択肢。
+/// 壁紙選択肢。背景画像フォルダのファイル名を表示する。
 struct WallpaperOption: Identifiable, Hashable {
     let id = UUID()
     var name: String
-    var isBundled: Bool
 
-    /// 同梱のみサンプルprefixを付ける。
     func label(language: String) -> String {
-        if isBundled {
-            return String(format: L10n.string("sample.prefix", language: language), name)
-        }
+        _ = language
         return name
     }
 }

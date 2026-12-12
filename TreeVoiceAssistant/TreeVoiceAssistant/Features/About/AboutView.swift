@@ -44,6 +44,19 @@ struct AboutView: View {
 
     var body: some View {
         ScrollView {
+            content
+        }
+        .sheet(isPresented: $showConsent) {
+            ConsentView(
+                language: lang,
+                requiresAgreement: false,
+                onAgree: {},
+                onClose: { showConsent = false }
+            )
+        }
+    }
+
+    var content: some View {
             VStack(alignment: .leading, spacing: 16) {
                 GlassCard {
                     VStack(alignment: .leading, spacing: 8) {
@@ -118,16 +131,6 @@ struct AboutView: View {
                 }
             }
             .padding()
-        }
-        .navigationTitle(t("a.navTitle"))
-        .sheet(isPresented: $showConsent) {
-            ConsentView(
-                language: lang,
-                requiresAgreement: false,
-                onAgree: {},
-                onClose: { showConsent = false }
-            )
-        }
     }
 }
 
