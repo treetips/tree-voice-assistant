@@ -3,9 +3,14 @@
 Git の操作に関するルールをまとめる。GitHub 上の PR・ラベル・リリースの運用は
 [GitHub運用ルール](./github.md) を参照する。
 
+## 禁止事項
+
+- こちらからの指示が無い場合はgitの操作を行わないこと。
+- mainブランチへの直接pushは禁止。必ずfeatureブランチからPRを作成。
+
 ## コミットメッセージ
 
-コミットメッセージは [Conventional Commits](https://www.conventionalcommits.org/ja/) を採用する。
+- コミットメッセージは [Conventional Commits](https://www.conventionalcommits.org/ja/v1.0.0/) に準拠し、日本語で記述する。
 
 ### 基本形式
 
@@ -39,15 +44,15 @@ feat: 変換結果のサマリーを画面下部に固定表示
 fix: 配布版でツール実行に失敗する問題を修正
 refactor: パス解決をOS標準APIへ統一
 docs: リリースフローにConventional Commitsの規約を追記
-ci: Releaseワークフローにupdate-info.json生成ステップを追加
-chore(deps): 同梱ツールをlibjxl v0.13.0に更新
+ci: Releaseワークフローにupdater用メタデータの生成を追加
+chore(deps): 依存を更新
 ```
 
 ### 規約
 
 - **description は日本語**で記述する。
 - description は簡潔な命令形にする（例: `追加しました` ではなく `追加` / `修正しました` ではなく `修正`）。
-- scope は必要な場合のみ付与する（例: `feat(slider): ...`）。
+- scope は必要な場合のみ付与する（例: `feat(queue): ...`）。
 
 ## ブランチ命名規則
 
@@ -57,7 +62,7 @@ chore(deps): 同梱ツールをlibjxl v0.13.0に更新
 | `fix/*`     | バグ修正・リリース前の修正 |
 | `release/*` | リリース準備（必要時のみ） |
 
-例:
+例
 
 ```text
 feature/result-summary-fixed
@@ -67,18 +72,16 @@ release/v0.1.0
 
 ## 既存コミットの扱い
 
-**新規コミットから本ルールを適用**します。
+Conventional Commits 導入以前のコミット（`first commit` など）は遡って書き換えない。既存PR・既存リリースを壊さないため、**新規コミットから本ルールを適用**する。
 
 ## 同時進行
 
-- サブエージェントで同時作業が可能な場合は、`git-worktree` を使い並行作業します。
+- `git-worktree` を使い、サブエージェントで同時作業が可能な場合は実施する。ただし煩雑でミスが増えそうな場合は無理をしないこと。
 
-## commit時のチェック
+## 開発環境の導入とコミット時のチェック
 
-commit時にMarkdownの整形と機密情報チェックを実行します。設定はリポジトリ直下の `prek.toml` で管理し、Git shimはリポジトリごとに `prek install` で `.git/hooks/pre-commit` へ設置します。Git LFSの既存フックは維持します。開発ツールの導入は[システム構成](./system.md)参照。
-
-- `rumdl fmt` によるMarkdownのフォーマット。整形で差分が出た場合はcommitを中断し、変更を確認して再ステージします。
-- [Betterleaks](https://github.com/betterleaks/betterleaks) による機密情報チェック。検査対象はステージ済み差分です。全体の走査は `tools/betterleaks.sh git .` で手動実行します。
-- ツールの起動は `tools/rumdl.sh` と `tools/betterleaks.sh` を経由します。ラッパーは環境変数（`RUMDL_BIN`・`BETTERLEAKS_BIN`）、PATH、既知のインストール先の順に実体を探します。
-- BetterleaksはHomebrewのv1を使います。v2がHomebrewに提供されたら、hookの引数をv2形式（`betterleaks stdin --git-diff --redact`）に更新して移行します。
-- hookの手動実行は `prek run --all-files` です。
+- `./setup.sh` で開発ツール（`Brewfile`経由のrumdl・prek・Betterleaks等）、git hook、VSCode拡張を導入します。
+- VSCode拡張の正は `.vscode/extensions.json` に置きます。`setup.sh` はその `recommendations` を全件導入します。`code` コマンドが無い環境では拡張の導入だけをスキップし、他のセットアップは続けます。
+- commit時には `prek` のhookが2つ動きます。Markdownの整形（rumdl fmt。整形で差分が出たらcommitを中断し、変更を確認して再ステージさせます）と、ステージ済み差分だけを対象にしたBetterleaksの機密情報チェックです。全体を調べたいときは `tools/betterleaks.sh git .` を手動で実行します。
+- BetterleaksはHomebrewで提供されるv1を使います。
+- hookは `tools/` 配下のラッパースクリプト経由でツールを起動します。GUIからcommitしても動きます。hookの手動実行は `prek run --all-files` です。
