@@ -1,0 +1,6 @@
+# gitleaks の基本ルールのみを使う。カスタムルールや allowlist は、
+# 実際に誤検出を確認できた場合にのみ追加する。
+title = "tree-voice-assistant gitleaks"
+
+[extend]
+useDefault = true
