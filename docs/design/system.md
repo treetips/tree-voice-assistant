@@ -59,6 +59,17 @@
 
 - String Catalogs（`Resources/Localizable.xcstrings`、ja/en）を使います。メニュー・通知・ダイアログの文言も設定言語に従います。
 
+## Xcodeプロジェクト設定
+
+- Xcode 27の新規プロジェクトの既定値に合わせ、以下をプロジェクト全体で有効にします。
+  - Approachable Concurrency
+  - メンバーインポート可視性
+  - String Catalogの優先
+  - アセットカタログのSwiftシンボル生成
+  - ユーザースクリプトのサンドボックス
+- メンバーインポート可視性に合わせ、利用するメンバーのモジュールを明示してインポートします。
+- プロジェクトとスキームの最終アップグレード確認をXcode 27相当にします。
+
 ## Linter・Formatter
 
 - MarkdownのLinter・Formatterは [rumdl](https://rumdl.dev/) を使う。設定はリポジトリ直下の `.rumdl.toml` で管理する。導入はHomebrew（`brew install rumdl`）。

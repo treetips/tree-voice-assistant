@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// 音声変換画面。
 /// 実行状態は共有の `ConvertJobStore` を参照するため、画面切替で
