@@ -1,0 +1,110 @@
+name: Security
+
+# ソース・依存・機密の静的検査を ubuntu で行う。Xcode ビルド（ci.yml の macOS ジョブ）
+# には依存させない。週次実行は、コード変更が無くても依存 CVE が新規公開された
+# 場合に検出するため。
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  schedule:
+    - cron: '23 3 * * 1' # 毎週月曜 03:23 UTC（12:23 JST）
+  workflow_dispatch:
+
+concurrency:
+  group: security-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks:
+    name: Gitleaks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write # 検出時に PR へコメントするため
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # 履歴全体を対象にするため
+
+      # GITLEAKS_LICENSE が必要なのは Organization 所有リポジトリのみで、
+      # 個人アカウント所有のこのリポジトリでは不要（公式 README 参照）。
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  semgrep:
+    name: Semgrep
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install Semgrep
+        run: python -m pip install semgrep==1.190.0
+
+      # 配布対象のアプリ本体のみを対象にする（テストや生成物は対象外）。
+      # p/swift は Swift 向けレジストリルール。--error で検出時に失敗させる。
+      - name: Run Semgrep (p/swift)
+        run: semgrep --config p/swift --metrics=off --error TreeVoiceAssistant/TreeVoiceAssistant
+
+  trivy:
+    name: Trivy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # CRITICAL/HIGH のみ失敗にする（全件失敗だと既存の開発を妨げるため）。
+      # 2026年3月のサプライチェーン事故（CVE-2026-33634）後に固定された安全な版
+      # （action v0.36.0 / trivy v0.77.0）を使う。
+      # Package.resolved は Trivy が解析対象とするため SwiftPM 依存も検査される。
+      - name: Run Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          scanners: 'vuln'
+          format: 'table'
+          severity: 'CRITICAL,HIGH'
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          version: 'v0.77.0'
+
+  mobsfscan:
+    name: MobSFScan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # mobsfscan の対応 Python は 3.10–3.14。
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install MobSFScan
+        run: python -m pip install mobsfscan==1.2.0
+
+      # macOS デスクトップアプリへの iOS ルール適用のため、証明書ピン留め無し等
+      # モバイル前提の INFO 指摘が恒常的に出る。誤検出過多のため --no-fail で
+      # 非ブロッキングとし、結果はログで確認する。
+      - name: Run MobSFScan
+        run: mobsfscan --type ios --no-fail TreeVoiceAssistant/TreeVoiceAssistant
