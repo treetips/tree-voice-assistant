@@ -9,7 +9,7 @@ enum ToolsUpdateCard: Equatable {
 }
 
 /// ツール更新の段階。遅れて届いた進捗で表示を巻き戻さないよう順序を持つ。
-enum ToolsUpdatePhase: Int, Sendable, Equatable, Comparable {
+nonisolated enum ToolsUpdatePhase: Int, Sendable, Equatable, Comparable {
     case downloading = 0
     case verifying = 1
     case extracting = 2
@@ -21,7 +21,7 @@ enum ToolsUpdatePhase: Int, Sendable, Equatable, Comparable {
 }
 
 /// ツール更新の進捗。全ツールを通した0...1と、現在処理中のツール名を表示する。
-struct ToolsUpdateProgress: Sendable, Equatable {
+nonisolated struct ToolsUpdateProgress: Sendable, Equatable {
     var phase: ToolsUpdatePhase
     var fraction: Double?
     var label: String

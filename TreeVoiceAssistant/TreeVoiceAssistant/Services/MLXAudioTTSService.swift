@@ -3,7 +3,7 @@ import Foundation
 /// 外部プロセス版の音声合成。`uv` 管理のPython環境で
 /// `mlx_audio.tts.generate` を実行し、参照音声の声で読み上げる（声クローン）。
 /// 初回実行時に実行環境（.venv）とモデルを取得する。
-final class MLXAudioTTSService: SpeechSynthesizer, @unchecked Sendable {
+nonisolated final class MLXAudioTTSService: SpeechSynthesizer, @unchecked Sendable {
     /// 固定する `mlx-audio` の版。ホストの `git` を不要にするためPyPI版を使う。
     static let mlxAudioVersion = "0.5.1"
 

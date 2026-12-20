@@ -2,7 +2,7 @@ import AppKit
 import Foundation
 
 /// アプリ情報・バージョン定数。
-enum AppInfo {
+nonisolated enum AppInfo {
     /// 同梱するargmax-oss-swiftのバージョン（SPMのpinに合わせる）。
     static let argmaxVersion = "0.18.0"
 

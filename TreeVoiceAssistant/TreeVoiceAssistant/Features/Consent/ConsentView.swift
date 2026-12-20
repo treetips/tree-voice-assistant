@@ -11,14 +11,14 @@ struct ConsentView: View {
 
     @State private var checked = false
 
-    private func t(_ key: String) -> String { L10n.string(key, language: language) }
+    private func t(_ key: LocalizedStringResource) -> String { L10n.string(key, language: language) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(t("consent.title")).appFont(.title3)
+            Text(t(.consentTitle)).appFont(.title3)
 
             ScrollView {
-                Text(t("consent.body"))
+                Text(t(.consentBody))
                     .appFont(.body)
                     .lineLimit(nil)
                     .fixedSize(horizontal: false, vertical: true)
@@ -27,18 +27,18 @@ struct ConsentView: View {
 
             if requiresAgreement {
                 Toggle(isOn: $checked) {
-                    Text(t("consent.check"))
+                    Text(t(.consentCheck))
                         .appFont(.body)
                         .lineLimit(nil)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .toggleStyle(.checkbox)
 
-                GlassCTAButton(title: t("consent.agree"), disabled: !checked) {
+                GlassCTAButton(title: t(.consentAgree), disabled: !checked) {
                     onAgree()
                 }
             } else {
-                GlassCTAButton(title: t("consent.close")) {
+                GlassCTAButton(title: t(.consentClose)) {
                     onClose()
                 }
             }

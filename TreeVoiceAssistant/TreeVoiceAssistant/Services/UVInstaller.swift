@@ -2,7 +2,7 @@ import Foundation
 
 /// 内蔵 `uv` の調達。初回TTS実行時に公式バイナリを取得し、
 /// `tools/bin/uv` に配置する。開発時はホストの `uv` も使う。
-struct UVInstaller: Sendable {
+nonisolated struct UVInstaller: Sendable {
     /// 取得する `uv` の版。ADR-005の指定に合わせる。
     static let uvVersion = "0.12.9"
     static let uvAssetName = "uv-aarch64-apple-darwin.tar.gz"

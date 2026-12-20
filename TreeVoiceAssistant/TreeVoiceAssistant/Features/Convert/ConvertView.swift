@@ -19,7 +19,7 @@ struct ConvertView: View {
     }
 
     private var lang: String { locale.language.languageCode?.identifier ?? "" }
-    private func t(_ key: String) -> String { L10n.string(key, language: lang) }
+    private func t(_ key: LocalizedStringResource) -> String { L10n.string(key, language: lang) }
 
     private func selectAudioFile() {
         let panel = NSOpenPanel()
@@ -71,7 +71,7 @@ struct ConvertView: View {
                                     Text(viewModel.audioFileName)
                                         .appFont(.body)
                                 } else {
-                                    Text(t("v.dropHint"))
+                                    Text(t(.vDropHint))
                                         .appFont(.body)
                                         .multilineTextAlignment(.center)
                                         .foregroundStyle(.secondary)
@@ -107,20 +107,20 @@ struct ConvertView: View {
                     }
                     .disabled(!inputEnabled)
                 } label: {
-                    Text(t("v.group.input")).appFont(.headline)
+                    Text(t(.vGroupInput)).appFont(.headline)
                 }
 
                 TranscriptionSection(viewModel: viewModel, jobStore: jobStore, toolsReady: toolsReady, text: t)
 
                 GlassCard {
                     HStack {
-                        Text(t("v.label.outputFolder")).appFont(.headline)
+                        Text(t(.vLabelOutputFolder)).appFont(.headline)
                         Button {
                             selectOutputFolder()
                         } label: {
-                            Text(t("v.folderButton")).appFont(.body)
+                            Text(t(.vFolderButton)).appFont(.body)
                         }
-                        TextField(t("v.label.outputFolder"), text: $viewModel.outputFolderPath)
+                        TextField(t(.vLabelOutputFolder), text: $viewModel.outputFolderPath)
                             .appFont(.body)
                             .overlay(
                                 RoundedRectangle(cornerRadius: 6)
@@ -129,11 +129,11 @@ struct ConvertView: View {
                                         lineWidth: 2
                                     )
                             )
-                        HelpPopover(text: t("v.help.outputFolder"))
+                        HelpPopover(text: t(.vHelpOutputFolder))
                     }
                     .padding(.vertical, 4)
                 } label: {
-                    Text(t("v.group.output")).appFont(.headline)
+                    Text(t(.vGroupOutput)).appFont(.headline)
                 }
 
                 TtsSection(viewModel: viewModel, jobStore: jobStore, toolsReady: toolsReady, text: t)
@@ -166,15 +166,15 @@ private struct TranscriptionSection: View {
     @Bindable var viewModel: ConvertViewModel
     var jobStore: ConvertJobStore
     var toolsReady: Bool
-    var text: (String) -> String
+    var text: (LocalizedStringResource) -> String
 
     var body: some View {
         GlassCard {
             Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 8) {
                 GridRow {
-                    Text(text("v.label.model")).appFont(.headline)
+                    Text(text(.vLabelModel)).appFont(.headline)
                     HStack {
-                        Picker(text("v.label.model"), selection: $viewModel.whisperModel) {
+                        Picker(text(.vLabelModel), selection: $viewModel.whisperModel) {
                             ForEach(WhisperModel.allCases) { model in
                                 Text(model.rawValue).appFont(.body).tag(model.rawValue)
                             }
@@ -182,23 +182,23 @@ private struct TranscriptionSection: View {
                         .labelsHidden()
                         if !viewModel.whisperCached {
                             HelpPopover(
-                                text: text("v.warn.modelDownload"),
+                                text: text(.vWarnModelDownload),
                                 icon: "exclamationmark.triangle.fill",
                                 tint: .yellow
                             )
                         }
                         Spacer()
-                        HelpPopover(text: text("v.help.model"))
+                        HelpPopover(text: text(.vHelpModel))
                     }
                 }
                 GridRow {
                     RunCancelButtons(
                         runTitle: jobStore.isTranscribing
-                            ? viewModel.stageText(jobStore.transcriptionStage, runningKey: "v.transcribing")
-                            : text("v.label.transcribeRun"),
+                            ? viewModel.stageText(jobStore.transcriptionStage, runningKey: .vTranscribing)
+                            : text(.vLabelTranscribeRun),
                         runDisabled: !toolsReady || !viewModel.canRunTranscription,
                         runAction: { viewModel.runTranscription() },
-                        cancelTitle: text("a.cancel"),
+                        cancelTitle: text(.aCancel),
                         cancelDisabled: !jobStore.isTranscribing || jobStore.isCancellingTranscribing,
                         cancelAction: { viewModel.cancelTranscription() }
                     )
@@ -211,7 +211,7 @@ private struct TranscriptionSection: View {
                         .overlay(
                             Group {
                                 if viewModel.transcriptionText.isEmpty {
-                                    Text(text("v.transcriptionPlaceholder"))
+                                    Text(text(.vTranscriptionPlaceholder))
                                         .appFont(.body)
                                         .foregroundStyle(.secondary)
                                         .padding(.horizontal, 4)
@@ -227,8 +227,8 @@ private struct TranscriptionSection: View {
             .padding(.vertical, 4)
         } label: {
             HStack {
-                Text(text("v.group.transcription")).appFont(.headline)
-                HelpPopover(text: text("v.help.transcriptionTips"))
+                Text(text(.vGroupTranscription)).appFont(.headline)
+                HelpPopover(text: text(.vHelpTranscriptionTips))
             }
         }
     }
@@ -239,15 +239,15 @@ private struct TtsSection: View {
     @Bindable var viewModel: ConvertViewModel
     var jobStore: ConvertJobStore
     var toolsReady: Bool
-    var text: (String) -> String
+    var text: (LocalizedStringResource) -> String
 
     var body: some View {
         GlassCard {
             Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 8) {
                 GridRow {
-                    Text(text("v.label.model")).appFont(.headline)
+                    Text(text(.vLabelModel)).appFont(.headline)
                     HStack {
-                        Picker(text("v.label.model"), selection: $viewModel.ttsModel) {
+                        Picker(text(.vLabelModel), selection: $viewModel.ttsModel) {
                             ForEach(TTSModel.allCases) { model in
                                 Text(model.rawValue).appFont(.body).tag(model.rawValue)
                             }
@@ -255,19 +255,19 @@ private struct TtsSection: View {
                         .labelsHidden()
                         if !viewModel.ttsCached {
                             HelpPopover(
-                                text: text("v.warn.modelDownload"),
+                                text: text(.vWarnModelDownload),
                                 icon: "exclamationmark.triangle.fill",
                                 tint: .yellow
                             )
                         }
                         Spacer()
-                        HelpPopover(text: text("v.help.ttsModel"))
+                        HelpPopover(text: text(.vHelpTtsModel))
                     }
                 }
                 if viewModel.isIrodoriSelected {
                     GridRow {
-                        Text(text("v.label.caption")).appFont(.headline)
-                        TextField(text("v.captionPlaceholder"), text: $viewModel.captionText)
+                        Text(text(.vLabelCaption)).appFont(.headline)
+                        TextField(text(.vCaptionPlaceholder), text: $viewModel.captionText)
                             .appFont(.body)
                             .disabled(jobStore.isSynthesizing)
                     }
@@ -280,7 +280,7 @@ private struct TtsSection: View {
                         .overlay(
                             Group {
                                 if viewModel.speechText.isEmpty {
-                                    Text(text("v.speechPlaceholder"))
+                                    Text(text(.vSpeechPlaceholder))
                                         .appFont(.body)
                                         .foregroundStyle(.secondary)
                                         .padding(.horizontal, 4)
@@ -296,8 +296,8 @@ private struct TtsSection: View {
                     HStack(spacing: 12) {
                         GlassCTAButton(
                             title: jobStore.isSynthesizing
-                                ? viewModel.stageText(jobStore.synthesisStage, runningKey: "v.synthesizing")
-                                : text("v.label.ttsRun"),
+                                ? viewModel.stageText(jobStore.synthesisStage, runningKey: .vSynthesizing)
+                                : text(.vLabelTtsRun),
                             disabled: !toolsReady || !viewModel.canRunSynthesis,
                             flowingLight: true
                         ) {
@@ -305,13 +305,13 @@ private struct TtsSection: View {
                         }
                         GlassCTAButton(
                             title: jobStore.isPlaying
-                                ? text("v.playing") : text("v.label.play"),
+                                ? text(.vPlaying) : text(.vLabelPlay),
                             disabled: !viewModel.canPlay
                         ) {
                             viewModel.playOutput()
                         }
                         GlassCTAButton(
-                            title: text("a.cancel"),
+                            title: text(.aCancel),
                             disabled: !jobStore.isSynthesizing || jobStore.isCancellingSynthesis
                         ) {
                             viewModel.cancelSynthesis()
@@ -322,7 +322,7 @@ private struct TtsSection: View {
             }
             .padding(.vertical, 4)
         } label: {
-            Text(text("v.group.tts")).appFont(.headline)
+            Text(text(.vGroupTts)).appFont(.headline)
         }
     }
 }

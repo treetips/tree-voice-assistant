@@ -3,7 +3,7 @@ import Foundation
 /// 外部プロセス版のIrodori音声合成。`uv` 管理のPython環境で
 /// Irodori-TTSの `infer.py` を実行し、`--ref-wav` と `--caption` で合成する。
 /// `tools/tts`（mlx-audio）とは別環境の `tools/tts-irodori` を使う。
-final class IrodoriTTSService: SpeechSynthesizer, @unchecked Sendable {
+nonisolated final class IrodoriTTSService: SpeechSynthesizer, @unchecked Sendable {
     /// Irodori-TTSのリポジトリ。`infer.py` を調達するために複製する。
     static let repoURL = "https://github.com/Aratako/Irodori-TTS"
     static let repoBranch = "main"

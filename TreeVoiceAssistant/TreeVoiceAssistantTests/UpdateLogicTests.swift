@@ -427,34 +427,34 @@ struct UpdateLogicTests { // swiftlint:disable:this type_body_length
 
     @Test("更新なしカードの文言")
     func noUpdateCardText() {
-        #expect(L10n.string("nav.updateNone", language: "ja") == "アップデートは有りません")
-        #expect(L10n.string("nav.updateNone", language: "en") == "No update available")
+        #expect(L10n.string(.navUpdateNone, language: "ja") == "アップデートは有りません")
+        #expect(L10n.string(.navUpdateNone, language: "en") == "No update available")
     }
 
     @Test("Rex風更新フローの文言")
     func rexUpdateText() {
-        #expect(L10n.string("nav.appUpdateAvailable", language: "ja") == "アプリの更新があります")
-        #expect(L10n.string("nav.toolsUpdateAvailable", language: "en") == "Tools update available")
-        #expect(L10n.string("nav.updateReady", language: "ja") == "アップデート完了")
-        #expect(L10n.string("nav.restart", language: "en") == "Restart app")
-        #expect(L10n.string("a.restartReadyMsg", language: "ja") == "再起動するとアップデートが反映されます。")
+        #expect(L10n.string(.navAppUpdateAvailable, language: "ja") == "アプリの更新があります")
+        #expect(L10n.string(.navToolsUpdateAvailable, language: "en") == "Tools update available")
+        #expect(L10n.string(.navUpdateReady, language: "ja") == "アップデート完了")
+        #expect(L10n.string(.navRestart, language: "en") == "Restart app")
+        #expect(L10n.string(.aRestartReadyMsg, language: "ja") == "再起動するとアップデートが反映されます。")
     }
 
     @Test("Rex風ステータスピルの文言")
     func rexStatusPillText() {
-        #expect(L10n.string("a.close", language: "ja") == "閉じる")
-        #expect(L10n.string("a.close", language: "en") == "Close")
-        #expect(L10n.string("nav.download", language: "ja") == "ダウンロード")
-        #expect(L10n.string("nav.download", language: "en") == "Download")
-        #expect(L10n.string("a.install", language: "ja") == "インストール")
-        #expect(L10n.string("a.install", language: "en") == "Install")
+        #expect(L10n.string(.aClose, language: "ja") == "閉じる")
+        #expect(L10n.string(.aClose, language: "en") == "Close")
+        #expect(L10n.string(.navDownload, language: "ja") == "ダウンロード")
+        #expect(L10n.string(.navDownload, language: "en") == "Download")
+        #expect(L10n.string(.aInstall, language: "ja") == "インストール")
+        #expect(L10n.string(.aInstall, language: "en") == "Install")
     }
 
     @Test("ダウンロード進捗の書式")
     func downloadProgressFormatted() {
-        let japanese = String(format: L10n.string("nav.downloadingPercent", language: "ja"), 42)
+        let japanese = L10n.string(.navDownloadingPercent(42), language: "ja")
         #expect(japanese == "ダウンロード中... 42%")
-        let english = String(format: L10n.string("nav.downloadingPercent", language: "en"), 42)
+        let english = L10n.string(.navDownloadingPercent(42), language: "en")
         #expect(english == "Downloading... 42%")
     }
 }

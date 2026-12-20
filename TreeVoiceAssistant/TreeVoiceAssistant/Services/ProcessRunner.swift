@@ -1,7 +1,7 @@
 import Foundation
 
 /// 外部コマンドの実行結果。
-struct ProcessResult: Sendable {
+nonisolated struct ProcessResult: Sendable {
     var exitCode: Int32
     var stdout: String
     var stderr: String
@@ -16,7 +16,7 @@ typealias RunCommand = @Sendable (
 
 /// 外部コマンドを実行する。
 /// 終了コードが0以外の場合は `AppError.processFailed` を投げる。
-struct ProcessRunner: Sendable {
+nonisolated struct ProcessRunner: Sendable {
     func run(
         _ executable: String,
         args: [String] = [],

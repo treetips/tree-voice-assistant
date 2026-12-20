@@ -1,13 +1,13 @@
 import Foundation
 
 /// 壁紙選択の特別な値。
-enum WallpaperSelection {
+nonisolated enum WallpaperSelection {
     /// プルダウン先頭の「背景無し」。画像を表示しない。
     static let noneName = "背景無し"
 }
 
 /// 背景画像フォルダの一覧取得。同梱のサンプル壁紙は使わない。
-struct WallpaperService: Sendable {
+nonisolated struct WallpaperService: Sendable {
     /// 指定フォルダの画像ファイルをファイル名順に返す。
     func listWallpapers(in folder: URL) -> [WallpaperOption] {
         listWallpaperFiles(in: folder).map {

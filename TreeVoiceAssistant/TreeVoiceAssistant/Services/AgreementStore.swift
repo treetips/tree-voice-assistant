@@ -2,7 +2,7 @@ import Foundation
 
 /// 利用同意の記録。`Application Support` 配下の `agreement.json` に
 /// 同意日時を保存し、存在すれば同意済みとして扱う。
-struct AgreementStore: Sendable {
+nonisolated struct AgreementStore: Sendable {
     let fileURL: URL
 
     init(fileURL: URL) {

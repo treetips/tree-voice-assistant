@@ -89,13 +89,13 @@ struct ProcessRunnerTests {
 struct L10nTests {
     @Test("日本語と英語を解決する")
     func resolves() {
-        #expect(L10n.string("nav.convert", language: "ja-JP") == "音声変換")
-        #expect(L10n.string("nav.convert", language: "en-US") == "Voice Convert")
+        #expect(L10n.string(.navConvert, language: "ja-JP") == "音声変換")
+        #expect(L10n.string(.navConvert, language: "en-US") == "Voice Convert")
     }
 
     @Test("書式付き文字列")
     func format() {
-        let ja = String(format: L10n.string("sample.prefix", language: "ja"), "a.mp3")
+        let ja = L10n.string(.samplePrefix("a.mp3"), language: "ja")
         #expect(ja == "（サンプル）a.mp3")
     }
 }

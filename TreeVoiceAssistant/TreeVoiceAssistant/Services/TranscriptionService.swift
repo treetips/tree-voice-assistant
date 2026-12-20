@@ -3,7 +3,7 @@ import WhisperKit
 
 /// WhisperKitによる文字起こし。モデルは初回利用時に自動取得される。
 /// 同一モデルのパイプを使い回す。
-final class WhisperKitEngine: TranscriptionEngine, @unchecked Sendable {
+nonisolated final class WhisperKitEngine: TranscriptionEngine, @unchecked Sendable {
     private let lock = NSLock()
     private var pipes: [String: WhisperKit] = [:]
     private let cacheChecker: ModelCacheChecker

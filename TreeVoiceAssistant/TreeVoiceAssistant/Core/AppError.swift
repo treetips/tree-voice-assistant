@@ -1,7 +1,7 @@
 import Foundation
 
 /// アプリ共通のエラー。
-enum AppError: LocalizedError, Equatable {
+nonisolated enum AppError: LocalizedError, Equatable {
     case toolMissing(String)
     case processFailed(executable: String, exitCode: Int32, output: String)
     case fileNotFound(path: String)

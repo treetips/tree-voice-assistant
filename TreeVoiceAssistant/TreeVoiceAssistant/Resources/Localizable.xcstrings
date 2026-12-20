@@ -606,13 +606,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Downloading... %d%%"
+            "value": "Downloading... %lld%%"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ダウンロード中... %d%%"
+            "value": "ダウンロード中... %lld%%"
           }
         }
       }

@@ -2,7 +2,7 @@ import AVFoundation
 import Foundation
 
 /// サウンドの一覧取得と再生。
-final class SoundService: Sendable {
+nonisolated final class SoundService: Sendable {
     let bundledBaseURL: URL?
 
     init(bundledBaseURL: URL? = nil) {

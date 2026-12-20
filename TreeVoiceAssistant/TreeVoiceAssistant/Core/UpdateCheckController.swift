@@ -149,12 +149,12 @@ final class UpdateCheckController {
             }
             switch result {
             case .latest:
-                message = L10n.string("a.latest", language: lang)
+                message = L10n.string(.aLatest, language: lang)
                 latestDialog = true
             case .available(let info):
-                message = String(format: L10n.string("a.availableMsg", language: lang), info.version)
+                message = L10n.string(.aAvailableMsg(info.version), language: lang)
             case .failed(let reason):
-                message = "\(L10n.string("a.checkFailed", language: lang)): \(reason)"
+                message = "\(L10n.string(.aCheckFailed, language: lang)): \(reason)"
                 errorDialog = reason
             }
             if let card = Self.resolveManualCard(for: result) {
@@ -186,10 +186,10 @@ final class UpdateCheckController {
                     try UpdateService().stageForRestart(preparedApp: prepared)
                 }.value
                 card = .readyToRestart(staged, info)
-                message = L10n.string("a.restartReadyMsg", language: lang)
+                message = L10n.string(.aRestartReadyMsg, language: lang)
             } catch {
                 card = .installFailed(info)
-                message = "\(L10n.string("a.downloadFailed", language: lang)): \(error.localizedDescription)"
+                message = "\(L10n.string(.aDownloadFailed, language: lang)): \(error.localizedDescription)"
                 errorDialog = error.localizedDescription
             }
             isInstalling = false
@@ -223,7 +223,7 @@ final class UpdateCheckController {
                 } else {
                     card = .installFailed(info)
                 }
-                let title = L10n.string("a.restartFailed", language: lang)
+                let title = L10n.string(.aRestartFailed, language: lang)
                 message = "\(title): \(error.localizedDescription)"
                 restartErrorDialog = error.localizedDescription
                 return
