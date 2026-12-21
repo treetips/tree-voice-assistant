@@ -63,6 +63,11 @@ struct RootView: View { // swiftlint:disable:this type_body_length
             }
         }
         .toolbar {
+            #if DEBUG
+            ToolbarItem(placement: .principal) {
+                DevelopmentBadge(language: settings.language, fontScale: AppTheme.fontScale(for: settings.fontSize))
+            }
+            #endif
             ToolbarItemGroup(placement: .primaryAction) {
                 Button {
                     settingsDialog.open(.basic)

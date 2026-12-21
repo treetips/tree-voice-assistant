@@ -2219,6 +2219,18 @@
           }
         }
       }
+    },
+    "開発モード": {
+      "comment": "",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dev Mode"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
