@@ -10,6 +10,7 @@
 		E10000000000000000000001 /* TreeVoiceAssistantApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000001 /* TreeVoiceAssistantApp.swift */; };
 		E10000000000000000000002 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000002 /* RootView.swift */; };
 		E10000000000000000000011 /* MainNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000011 /* MainNavigation.swift */; };
+		E10000000000000000000012 /* DevelopmentBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000012 /* DevelopmentBadge.swift */; };
 		E10000000000000000000003 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000003 /* Models.swift */; };
 		E10000000000000000000004 /* ConvertView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000004 /* ConvertView.swift */; };
 		E10000000000000000000005 /* ConvertViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000005 /* ConvertViewModel.swift */; };
@@ -79,6 +80,7 @@
 		F10000000000000000000001 /* TreeVoiceAssistantApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TreeVoiceAssistantApp.swift; sourceTree = "<group>"; };
 		F10000000000000000000002 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		F10000000000000000000011 /* MainNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainNavigation.swift; sourceTree = "<group>"; };
+		F10000000000000000000012 /* DevelopmentBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevelopmentBadge.swift; sourceTree = "<group>"; };
 		F10000000000000000000003 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		F10000000000000000000004 /* ConvertView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConvertView.swift; sourceTree = "<group>"; };
 		F10000000000000000000005 /* ConvertViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConvertViewModel.swift; sourceTree = "<group>"; };
@@ -245,6 +247,7 @@
 				F10000000000000000000001 /* TreeVoiceAssistantApp.swift */,
 				F10000000000000000000002 /* RootView.swift */,
 				F10000000000000000000011 /* MainNavigation.swift */,
+				F10000000000000000000012 /* DevelopmentBadge.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -465,6 +468,7 @@
 				E10000000000000000000001 /* TreeVoiceAssistantApp.swift in Sources */,
 				E10000000000000000000002 /* RootView.swift in Sources */,
 				E10000000000000000000011 /* MainNavigation.swift in Sources */,
+				E10000000000000000000012 /* DevelopmentBadge.swift in Sources */,
 				E10000000000000000000003 /* Models.swift in Sources */,
 				E10000000000000000000004 /* ConvertView.swift in Sources */,
 				E10000000000000000000005 /* ConvertViewModel.swift in Sources */,
