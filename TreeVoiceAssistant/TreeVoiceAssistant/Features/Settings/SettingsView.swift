@@ -20,7 +20,7 @@ struct SettingsView: View { // swiftlint:disable:this type_body_length
 
     @Environment(\.locale) private var locale
     private var lang: String { locale.language.languageCode?.identifier ?? "" }
-    private func t(_ key: String) -> String { L10n.string(key, language: lang) }
+    private func t(_ key: LocalizedStringResource) -> String { L10n.string(key, language: lang) }
 
     @State private var bgHexDraft = ""
     @State private var bgHexInvalid = false
@@ -95,25 +95,25 @@ struct SettingsView: View { // swiftlint:disable:this type_body_length
                     Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 8) {
                         GridRow {
                             Toggle(isOn: $viewModel.showOsNotification) {
-                                Text(t("s.showNotification")).appFont(.body)
+                                Text(t(.sShowNotification)).appFont(.body)
                             }
-                            .help(t("s.help.showNotification"))
+                            .help(t(.sHelpShowNotification))
                             .gridCellColumns(2)
                         }
                         GridRow {
                             Toggle(isOn: $viewModel.playSound) {
-                                Text(t("s.playSound")).appFont(.body)
+                                Text(t(.sPlaySound)).appFont(.body)
                             }
                             .gridCellColumns(2)
                         }
                         GridRow {
-                            Text(t("s.successSoundFolder")).appFont(.body)
+                            Text(t(.sSuccessSoundFolder)).appFont(.body)
                             HStack(spacing: 8) {
                                 Text(viewModel.successSoundFolderPath)
                                     .appFont(.body)
                                     .lineLimit(1)
                                     .truncationMode(.middle)
-                                Button(t("v.folderButton")) {
+                                Button(t(.vFolderButton)) {
                                     selectSoundFolder(success: true)
                                 }
                                 .appFont(.body)
@@ -122,17 +122,17 @@ struct SettingsView: View { // swiftlint:disable:this type_body_length
                                 } label: {
                                     Image(systemName: "arrow.clockwise")
                                 }
-                                .help(t("s.wallpaperRefresh"))
-                                .accessibilityLabel(Text(t("s.wallpaperRefresh")))
+                                .help(t(.sWallpaperRefresh))
+                                .accessibilityLabel(Text(t(.sWallpaperRefresh)))
                                 Spacer()
-                                HelpPopover(text: t("s.help.soundFolder"))
+                                HelpPopover(text: t(.sHelpSoundFolder))
                             }
                         }
                         GridRow {
-                            Text(t("s.successSound")).appFont(.body)
+                            Text(t(.sSuccessSound)).appFont(.body)
                             HStack {
                                 soundPicker(
-                                    titleKey: "s.successSound",
+                                    titleKey: .sSuccessSound,
                                     selection: $viewModel.successSound,
                                     options: viewModel.successSounds,
                                     enabled: viewModel.playSound && !viewModel.successSoundRandom
@@ -145,20 +145,20 @@ struct SettingsView: View { // swiftlint:disable:this type_body_length
                                 } label: {
                                     Image(systemName: "play.fill")
                                 }
-                                .help(t("s.help.playThis"))
+                                .help(t(.sHelpPlayThis))
                                 .disabled(viewModel.successSoundRandom || viewModel.successSound.isEmpty)
                                 Spacer()
-                                HelpPopover(text: t("s.help.successSound"))
+                                HelpPopover(text: t(.sHelpSuccessSound))
                             }
                         }
                         GridRow {
-                            Text(t("s.errorSoundFolder")).appFont(.body)
+                            Text(t(.sErrorSoundFolder)).appFont(.body)
                             HStack(spacing: 8) {
                                 Text(viewModel.errorSoundFolderPath)
                                     .appFont(.body)
                                     .lineLimit(1)
                                     .truncationMode(.middle)
-                                Button(t("v.folderButton")) {
+                                Button(t(.vFolderButton)) {
                                     selectSoundFolder(success: false)
                                 }
                                 .appFont(.body)
@@ -167,17 +167,17 @@ struct SettingsView: View { // swiftlint:disable:this type_body_length
                                 } label: {
                                     Image(systemName: "arrow.clockwise")
                                 }
-                                .help(t("s.wallpaperRefresh"))
-                                .accessibilityLabel(Text(t("s.wallpaperRefresh")))
+                                .help(t(.sWallpaperRefresh))
+                                .accessibilityLabel(Text(t(.sWallpaperRefresh)))
                                 Spacer()
-                                HelpPopover(text: t("s.help.soundFolder"))
+                                HelpPopover(text: t(.sHelpSoundFolder))
                             }
                         }
                         GridRow {
-                            Text(t("s.errorSound")).appFont(.body)
+                            Text(t(.sErrorSound)).appFont(.body)
                             HStack {
                                 soundPicker(
-                                    titleKey: "s.errorSound",
+                                    titleKey: .sErrorSound,
                                     selection: $viewModel.errorSound,
                                     options: viewModel.errorSounds,
                                     enabled: viewModel.playSound && !viewModel.errorSoundRandom
@@ -190,16 +190,16 @@ struct SettingsView: View { // swiftlint:disable:this type_body_length
                                 } label: {
                                     Image(systemName: "play.fill")
                                 }
-                                .help(t("s.help.playThis"))
+                                .help(t(.sHelpPlayThis))
                                 .disabled(viewModel.errorSoundRandom || viewModel.errorSound.isEmpty)
                                 Spacer()
-                                HelpPopover(text: t("s.help.errorSound"))
+                                HelpPopover(text: t(.sHelpErrorSound))
                             }
                         }
                     }
                     .padding(.vertical, 4)
                 } label: {
-                    Text(t("s.group.action")).appFont(.headline)
+                    Text(t(.sGroupAction)).appFont(.headline)
                 }
                 .frame(maxWidth: .infinity)
                 }
@@ -208,24 +208,24 @@ struct SettingsView: View { // swiftlint:disable:this type_body_length
                 GlassCard {
                     Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 8) {
                         GridRow {
-                            Text(t("s.appearance")).appFont(.body)
+                            Text(t(.sAppearance)).appFont(.body)
                             HStack(spacing: 8) {
                                 radioButton(
-                                    title: t("s.appearance.auto"),
+                                    title: t(.sAppearanceAuto),
                                     icon: "circle.lefthalf.filled",
                                     selected: viewModel.appearance == AppearanceMode.auto.rawValue
                                 ) {
                                     viewModel.setAppearance(AppearanceMode.auto.rawValue)
                                 }
                                 radioButton(
-                                    title: t("s.appearance.light"),
+                                    title: t(.sAppearanceLight),
                                     icon: "sun.max",
                                     selected: viewModel.appearance == AppearanceMode.light.rawValue
                                 ) {
                                     viewModel.setAppearance(AppearanceMode.light.rawValue)
                                 }
                                 radioButton(
-                                    title: t("s.appearance.dark"),
+                                    title: t(.sAppearanceDark),
                                     icon: "moon",
                                     selected: viewModel.appearance == AppearanceMode.dark.rawValue
                                 ) {
@@ -235,37 +235,37 @@ struct SettingsView: View { // swiftlint:disable:this type_body_length
                             }
                         }
                         GridRow {
-                            Text(t("s.language")).appFont(.body)
+                            Text(t(.sLanguage)).appFont(.body)
                             HStack {
-                                Picker(t("s.language"), selection: $viewModel.language) {
-                                    Text(t("s.language.auto")).appFont(.body).tag("")
-                                    Text(t("s.language.ja")).appFont(.body).tag("ja-JP")
-                                    Text(t("s.language.en")).appFont(.body).tag("en-US")
+                                Picker(t(.sLanguage), selection: $viewModel.language) {
+                                    Text(t(.sLanguageAuto)).appFont(.body).tag("")
+                                    Text(t(.sLanguageJa)).appFont(.body).tag("ja-JP")
+                                    Text(t(.sLanguageEn)).appFont(.body).tag("en-US")
                                 }
                                 .labelsHidden()
                                 Spacer()
-                                HelpPopover(text: t("s.help.language"))
+                                HelpPopover(text: t(.sHelpLanguage))
                             }
                         }
                         GridRow {
-                            Text(t("s.fontSize")).appFont(.body)
+                            Text(t(.sFontSize)).appFont(.body)
                             HStack(spacing: 8) {
                                 radioButton(
-                                    title: t("s.fontSize.small"),
+                                    title: t(.sFontSizeSmall),
                                     icon: "textformat.size.smaller",
                                     selected: viewModel.fontSize == FontSizeOption.small.rawValue
                                 ) {
                                     viewModel.fontSize = FontSizeOption.small.rawValue
                                 }
                                 radioButton(
-                                    title: t("s.fontSize.standard"),
+                                    title: t(.sFontSizeStandard),
                                     icon: "textformat.size",
                                     selected: viewModel.fontSize == FontSizeOption.standard.rawValue
                                 ) {
                                     viewModel.fontSize = FontSizeOption.standard.rawValue
                                 }
                                 radioButton(
-                                    title: t("s.fontSize.large"),
+                                    title: t(.sFontSizeLarge),
                                     icon: "textformat.size.larger",
                                     selected: viewModel.fontSize == FontSizeOption.large.rawValue
                                 ) {
@@ -275,13 +275,13 @@ struct SettingsView: View { // swiftlint:disable:this type_body_length
                             }
                         }
                         GridRow {
-                            Text(t("s.wallpaperFolder")).appFont(.body)
+                            Text(t(.sWallpaperFolder)).appFont(.body)
                             HStack(spacing: 8) {
                                 Text(viewModel.wallpaperFolderPath)
                                     .appFont(.body)
                                     .lineLimit(1)
                                     .truncationMode(.middle)
-                                Button(t("v.folderButton")) {
+                                Button(t(.vFolderButton)) {
                                     selectWallpaperFolder()
                                 }
                                 .appFont(.body)
@@ -290,16 +290,16 @@ struct SettingsView: View { // swiftlint:disable:this type_body_length
                                 } label: {
                                     Image(systemName: "arrow.clockwise")
                                 }
-                                .help(t("s.wallpaperRefresh"))
-                                .accessibilityLabel(Text(t("s.wallpaperRefresh")))
+                                .help(t(.sWallpaperRefresh))
+                                .accessibilityLabel(Text(t(.sWallpaperRefresh)))
                                 Spacer()
-                                HelpPopover(text: t("s.help.wallpaperFolder"))
+                                HelpPopover(text: t(.sHelpWallpaperFolder))
                             }
                         }
                         GridRow {
-                            Text(t("s.wallpaper")).appFont(.body)
+                            Text(t(.sWallpaper)).appFont(.body)
                             HStack {
-                                Picker(t("s.wallpaper"), selection: $viewModel.wallpaper) {
+                                Picker(t(.sWallpaper), selection: $viewModel.wallpaper) {
                                     ForEach(viewModel.wallpapers) { option in
                                         Text(option.label(language: lang)).appFont(.body)
                                             .tag(option.name)
@@ -308,7 +308,7 @@ struct SettingsView: View { // swiftlint:disable:this type_body_length
                                 .labelsHidden()
                                 .disabled(viewModel.wallpaperRandom)
                                 Spacer()
-                                HelpPopover(text: t("s.help.wallpaper"))
+                                HelpPopover(text: t(.sHelpWallpaper))
                             }
                         }
                         GridRow {
@@ -328,22 +328,22 @@ struct SettingsView: View { // swiftlint:disable:this type_body_length
                             }
                         }
                         GridRow {
-                            Text(t("s.wallpaperOpacity")).appFont(.body)
+                            Text(t(.sWallpaperOpacity)).appFont(.body)
                             HStack {
                                 Slider(value: $viewModel.wallpaperOpacity, in: 0...1)
                                 Text(String(format: "%.1f", viewModel.wallpaperOpacity))
                                     .appFont(.body)
                                     .frame(width: 30)
                                 Spacer()
-                                HelpPopover(text: t("s.help.wallpaperOpacity"))
+                                HelpPopover(text: t(.sHelpWallpaperOpacity))
                             }
                         }
                         GridRow {
-                            Text(t("s.wallpaperBackgroundColor")).appFont(.body)
+                            Text(t(.sWallpaperBackgroundColor)).appFont(.body)
                             HStack {
                                 ColorPicker("", selection: backgroundColorBinding)
                                     .labelsHidden()
-                                TextField(t("s.wallpaperBackgroundColor"), text: $bgHexDraft)
+                                TextField(t(.sWallpaperBackgroundColor), text: $bgHexDraft)
                                     .appFont(.body)
                                     .frame(width: 90)
                                     .id(bgHexFieldID)
@@ -356,20 +356,20 @@ struct SettingsView: View { // swiftlint:disable:this type_body_length
                                     )
                                     .onSubmit { commitBgHex() }
                                     .onAppear { bgHexDraft = viewModel.wallpaperBackgroundColorHex }
-                                Button(t("s.reset")) {
+                                Button(t(.sReset)) {
                                     viewModel.resetWallpaperBackgroundColor()
                                     bgHexDraft = viewModel.wallpaperBackgroundColorHex
                                     bgHexInvalid = false
                                 }
                                 .appFont(.body)
                                 Spacer()
-                                HelpPopover(text: t("s.help.wallpaperBackgroundColor"))
+                                HelpPopover(text: t(.sHelpWallpaperBackgroundColor))
                             }
                         }
                     }
                     .padding(.vertical, 4)
                 } label: {
-                    Text(t("s.group.basic")).appFont(.headline)
+                    Text(t(.sGroupBasic)).appFont(.headline)
                 }
                 .frame(maxWidth: .infinity)
                 }
@@ -402,10 +402,10 @@ struct SettingsView: View { // swiftlint:disable:this type_body_length
     /// サウンド選択プルダウン。一覧が空の場合はプレースホルダーを出す。
     @ViewBuilder
     private func soundPicker(
-        titleKey: String, selection: Binding<String>, options: [SoundOption], enabled: Bool
+        titleKey: LocalizedStringResource, selection: Binding<String>, options: [SoundOption], enabled: Bool
     ) -> some View {
         if options.isEmpty {
-            Text(t("s.noSound")).appFont(.body).foregroundStyle(.secondary)
+            Text(t(.sNoSound)).appFont(.body).foregroundStyle(.secondary)
         } else {
             Picker(t(titleKey), selection: selection) {
                 ForEach(options) { option in

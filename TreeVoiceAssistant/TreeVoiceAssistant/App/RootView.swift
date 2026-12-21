@@ -69,13 +69,13 @@ struct RootView: View { // swiftlint:disable:this type_body_length
                 } label: {
                     Image(systemName: "gearshape")
                 }
-                .help(L10n.string("nav.settings", language: settings.language))
+                .help(L10n.string(.navSettings, language: settings.language))
                 Button {
                     settingsDialog.open(.about)
                 } label: {
                     Image(systemName: "info.circle")
                 }
-                .help(L10n.string("nav.about", language: settings.language))
+                .help(L10n.string(.navAbout, language: settings.language))
             }
         }
         .environment(\.locale, settings.effectiveLocale)
@@ -115,21 +115,21 @@ struct RootView: View { // swiftlint:disable:this type_body_length
             settings.refreshAutoBackgroundColor()
         }
         .alert(
-            Text(L10n.string("a.latest", language: settings.language))
+            Text(L10n.string(.aLatest, language: settings.language))
                 .font(AppTheme.font(.headline, scale: fontScale)),
             isPresented: $updateCheck.latestDialog
         ) {
             Button {
             } label: {
-                Text(L10n.string("a.ok", language: settings.language))
+                Text(L10n.string(.aOk, language: settings.language))
                     .font(AppTheme.font(.body, scale: fontScale))
             }
         } message: {
-            Text(L10n.string("a.latestMsg", language: settings.language))
+            Text(L10n.string(.aLatestMsg, language: settings.language))
                 .font(AppTheme.font(.body, scale: fontScale))
         }
         .alert(
-            Text(L10n.string("a.checkFailed", language: settings.language))
+            Text(L10n.string(.aCheckFailed, language: settings.language))
                 .font(AppTheme.font(.headline, scale: fontScale)),
             isPresented: Binding(
                 get: { updateCheck.errorDialog != nil },
@@ -138,7 +138,7 @@ struct RootView: View { // swiftlint:disable:this type_body_length
         ) {
             Button {
             } label: {
-                Text(L10n.string("a.ok", language: settings.language))
+                Text(L10n.string(.aOk, language: settings.language))
                     .font(AppTheme.font(.body, scale: fontScale))
             }
         } message: {
@@ -146,7 +146,7 @@ struct RootView: View { // swiftlint:disable:this type_body_length
                 .font(AppTheme.font(.body, scale: fontScale))
         }
         .alert(
-            Text(L10n.string("a.restartFailed", language: settings.language))
+            Text(L10n.string(.aRestartFailed, language: settings.language))
                 .font(AppTheme.font(.headline, scale: fontScale)),
             isPresented: Binding(
                 get: { updateCheck.restartErrorDialog != nil },
@@ -155,7 +155,7 @@ struct RootView: View { // swiftlint:disable:this type_body_length
         ) {
             Button {
             } label: {
-                Text(L10n.string("a.ok", language: settings.language))
+                Text(L10n.string(.aOk, language: settings.language))
                     .font(AppTheme.font(.body, scale: fontScale))
             }
         } message: {
@@ -163,7 +163,7 @@ struct RootView: View { // swiftlint:disable:this type_body_length
                 .font(AppTheme.font(.body, scale: fontScale))
         }
         .alert(
-            Text(L10n.string("nav.installFailed", language: settings.language))
+            Text(L10n.string(.navInstallFailed, language: settings.language))
                 .font(AppTheme.font(.headline, scale: fontScale)),
             isPresented: Binding(
                 get: { toolsUpdate.errorDialog != nil },
@@ -172,7 +172,7 @@ struct RootView: View { // swiftlint:disable:this type_body_length
         ) {
             Button {
             } label: {
-                Text(L10n.string("a.ok", language: settings.language))
+                Text(L10n.string(.aOk, language: settings.language))
                     .font(AppTheme.font(.body, scale: fontScale))
             }
         } message: {
@@ -207,7 +207,7 @@ struct RootView: View { // swiftlint:disable:this type_body_length
 
     /// 実行中メニューの右端に表示する汎用ラベル。
     private var convertProgressLabel: String {
-        L10n.string("nav.running", language: settings.language)
+        L10n.string(.navRunning, language: settings.language)
     }
 
     /// 実行中のタブはアイコンをローディング表示に切り替える。
@@ -397,7 +397,7 @@ extension RootView {
                     settingsDialog.close()
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(L10n.string("a.close", language: settings.language)))
+                .accessibilityLabel(Text(L10n.string(.aClose, language: settings.language)))
                 .accessibilityAddTraits(.isButton)
                 .accessibilityAction {
                     settingsDialog.close()
@@ -502,7 +502,7 @@ private struct IndeterminateLinearBar: View {
 private extension MainTab {
     func title(language: String) -> String {
         switch self {
-        case .convert: return L10n.string("nav.convert", language: language)
+        case .convert: return L10n.string(.navConvert, language: language)
         }
     }
 

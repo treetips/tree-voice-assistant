@@ -42,7 +42,7 @@ struct HangingSynthesizer: SpeechSynthesizer {
 }
 
 /// 8000Hzモノラル16bit・0.1秒の無音wav。
-func silentWavData() -> Data {
+nonisolated func silentWavData() -> Data {
     let rate: UInt32 = 8000
     let samples: UInt32 = 800
     var data = Data()

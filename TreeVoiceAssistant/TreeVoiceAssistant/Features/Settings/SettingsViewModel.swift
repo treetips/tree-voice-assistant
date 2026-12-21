@@ -309,7 +309,7 @@ final class SettingsViewModel { // swiftlint:disable:this type_body_length
     private let wallpaperService: WallpaperService
     private let notificationService: NotificationService
     private var audioPlayer: AVAudioPlayer?
-    private nonisolated(unsafe) var wallpaperShuffleTimer: Timer?
+    private var wallpaperShuffleTimer: Timer?
     private let saver = SaveCoalescer()
 
     init(
@@ -446,7 +446,7 @@ final class SettingsViewModel { // swiftlint:disable:this type_body_length
         play(name: errorSound, success: false)
     }
 
-    deinit {
+    isolated deinit {
         wallpaperShuffleTimer?.invalidate()
     }
 

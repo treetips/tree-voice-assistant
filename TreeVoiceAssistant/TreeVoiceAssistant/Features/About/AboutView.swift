@@ -9,7 +9,7 @@ struct AboutView: View {
 
     @Environment(\.locale) private var locale
     private var lang: String { locale.language.languageCode?.identifier ?? "" }
-    private func t(_ key: String) -> String { L10n.string(key, language: lang) }
+    private func t(_ key: LocalizedStringResource) -> String { L10n.string(key, language: lang) }
 
     init(controller: UpdateCheckController) {
         self.controller = controller
@@ -17,11 +17,11 @@ struct AboutView: View {
 
     /// 確認中・インストール中・再起動待ちの状態に応じたボタン文言。
     private var installButtonTitle: String {
-        if controller.isRestarting { return t("a.restarting") }
-        if controller.isReadyToRestart { return t("nav.restart") }
-        if controller.isInstalling { return t("a.installing") }
-        if controller.isChecking { return t("a.checking") }
-        return t("a.check")
+        if controller.isRestarting { return t(.aRestarting) }
+        if controller.isReadyToRestart { return t(.navRestart) }
+        if controller.isInstalling { return t(.aInstalling) }
+        if controller.isChecking { return t(.aChecking) }
+        return t(.aCheck)
     }
 
     private var toolVersions: [ToolVersion] {
@@ -67,7 +67,7 @@ struct AboutView: View {
                                     .appFont(.title2)
                             }
                             GridRow {
-                                Text(t("a.version")).appFont(.headline)
+                                Text(t(.aVersion)).appFont(.headline)
                                 Text(AppInfo.bundleVersion).appFont(.body)
                             }
                             GridRow {
@@ -83,11 +83,11 @@ struct AboutView: View {
                                     .foregroundStyle(.secondary)
                             }
                             GridRow {
-                                Text(t("consent.label")).appFont(.headline)
+                                Text(t(.consentLabel)).appFont(.headline)
                                 Button {
                                     showConsent = true
                                 } label: {
-                                    Text(t("consent.redisplay")).appFont(.body)
+                                    Text(t(.consentRedisplay)).appFont(.body)
                                 }
                                 .buttonStyle(.link)
                             }
@@ -114,14 +114,14 @@ struct AboutView: View {
                     }
                     .padding(.vertical, 4)
                 } label: {
-                    Text(t("a.group.app")).appFont(.headline)
+                    Text(t(.aGroupApp)).appFont(.headline)
                 }
 
                 GlassCard {
                     Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 4) {
                         GridRow {
-                            Text(t("a.col.binary")).appFont(.headline).bold()
-                            Text(t("a.col.version")).appFont(.headline).bold()
+                            Text(t(.aColBinary)).appFont(.headline).bold()
+                            Text(t(.aColVersion)).appFont(.headline).bold()
                         }
                         Divider()
                         ForEach(toolVersions) { tool in
@@ -134,7 +134,7 @@ struct AboutView: View {
                     }
                     .padding(.vertical, 4)
                 } label: {
-                    Text(t("a.group.versions")).appFont(.headline)
+                    Text(t(.aGroupVersions)).appFont(.headline)
                 }
             }
             .padding()

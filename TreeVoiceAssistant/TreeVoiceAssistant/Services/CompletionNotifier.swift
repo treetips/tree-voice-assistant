@@ -2,7 +2,7 @@ import AVFoundation
 import Foundation
 
 /// 変換完了時の通知・サウンド再生。設定に従い、無効なら何もしない。
-struct CompletionNotifier: Sendable {
+nonisolated struct CompletionNotifier: Sendable {
     let store: SettingsStore
     let notificationService: NotificationService
     let soundService: SoundService
@@ -39,7 +39,7 @@ struct CompletionNotifier: Sendable {
             return nil
         }
         if settings.showOsNotification {
-            let body = L10n.string(allSuccess ? "notify.success" : "notify.failure", language: language)
+            let body = L10n.string(allSuccess ? .notifySuccess : .notifyFailure, language: language)
             await notificationService.notify(body: body)
         }
         let legacyBase = paths.userSoundsURL

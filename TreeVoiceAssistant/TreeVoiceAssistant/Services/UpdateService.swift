@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 
 /// GitHub Releases配置のアップデート情報。
-struct UpdateInfo: Codable, Equatable {
+nonisolated struct UpdateInfo: Codable, Equatable {
     var version: String
     var build: Int
     var url: String
@@ -22,14 +22,14 @@ struct UpdateInfo: Codable, Equatable {
     }
 }
 
-enum UpdateCheckResult: Sendable {
+nonisolated enum UpdateCheckResult: Sendable {
     case latest
     case available(UpdateInfo)
     case failed(String)
 }
 
 /// インストール処理の段階。この順に進む。
-enum UpdateInstallPhase: Int, Sendable, Equatable, Comparable {
+nonisolated enum UpdateInstallPhase: Int, Sendable, Equatable, Comparable {
     case downloading = 0
     case verifying = 1
     case extracting = 2
@@ -41,7 +41,7 @@ enum UpdateInstallPhase: Int, Sendable, Equatable, Comparable {
 }
 
 /// ヘッダーの「インストール中」カードに表示する進捗。
-struct UpdateInstallProgress: Sendable, Equatable {
+nonisolated struct UpdateInstallProgress: Sendable, Equatable {
     var phase: UpdateInstallPhase
     /// 0...1。nilの段階は不確定表示にする。
     var fraction: Double?
@@ -71,7 +71,7 @@ struct UpdateInstallProgress: Sendable, Equatable {
 }
 
 /// 自前アップデート処理。ZIPのダウンロード・検証・展開と、再起動までの配置を扱う。
-struct UpdateService: Sendable {
+nonisolated struct UpdateService: Sendable {
     /// `update-info.json` を取得してバージョン比較する。
     func checkForUpdate(url: URL, currentVersion: String, currentBuild: Int) async -> UpdateCheckResult {
         var request = URLRequest(url: url)
@@ -242,7 +242,7 @@ struct UpdateService: Sendable {
 
 /// `URLSessionDownloadTask` の受信バイト数を通知するダウンローダ。
 /// 進捗は1%単位に間引き、SwiftUIの状態更新を毎バイト起こさないようにする。
-final class UpdateDownloader: NSObject, URLSessionDownloadDelegate, @unchecked Sendable {
+nonisolated final class UpdateDownloader: NSObject, URLSessionDownloadDelegate, @unchecked Sendable {
     private let destination: URL
     private let onProgress: @Sendable (UpdateInstallProgress) -> Void
     private let lock = NSLock()

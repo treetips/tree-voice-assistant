@@ -1,7 +1,7 @@
 import Foundation
 
 /// 音声変換画面の設定。`settings.json` の `convert` セクションに対応する。
-struct ConvertSettings: Codable, Equatable {
+nonisolated struct ConvertSettings: Codable, Equatable {
     var whisperModel: String
     var transcriptionText: String
     var outputFolderPath: String?
@@ -53,7 +53,7 @@ struct ConvertSettings: Codable, Equatable {
 }
 
 /// 設定画面の設定。`settings.json` の `settings` セクションに対応する。
-struct ScreenSettings: Codable, Equatable {
+nonisolated struct ScreenSettings: Codable, Equatable {
     var showOsNotification: Bool
     var playSound: Bool
     var successSound: String
@@ -222,13 +222,13 @@ struct ScreenSettings: Codable, Equatable {
     }
 }
 
-struct AppSettingsFile: Codable, Equatable {
+nonisolated struct AppSettingsFile: Codable, Equatable {
     var settings: ScreenSettings
     var convert: ConvertSettings
 }
 
 /// `settings.json` の読み書き。書き込みはロックで直列化する。
-final class SettingsStore: Sendable {
+nonisolated final class SettingsStore: Sendable {
     let fileURL: URL
     private let lock = NSLock()
 

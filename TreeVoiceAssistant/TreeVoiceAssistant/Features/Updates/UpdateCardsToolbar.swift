@@ -77,7 +77,7 @@ struct UpdateCardsToolbar: View { // swiftlint:disable:this type_body_length
         ) {
             HStack(spacing: 8) {
                 circularProgress(fraction: nil, tint: .primary)
-                statusText(t("nav.checkingUpdates"))
+                statusText(t(.navCheckingUpdates))
             }
         }
     }
@@ -124,9 +124,9 @@ struct UpdateCardsToolbar: View { // swiftlint:disable:this type_body_length
         ) {
             HStack(spacing: 8) {
                 statusIcon("checkmark.circle.fill", color: .green)
-                statusText(t("nav.updateReady"))
+                statusText(t(.navUpdateReady))
                 actionButton(
-                    title: updateCheck.isRestarting ? t("a.restarting") : t("nav.restart"),
+                    title: updateCheck.isRestarting ? t(.aRestarting) : t(.navRestart),
                     tint: .green,
                     foregroundColor: .green,
                     enabled: !updateCheck.isRestarting && !updateCheck.isConversionRunning
@@ -148,9 +148,9 @@ struct UpdateCardsToolbar: View { // swiftlint:disable:this type_body_length
         ) {
             HStack(spacing: 8) {
                 statusIcon("exclamationmark.triangle.fill", color: .red)
-                statusText(t("nav.installFailed"))
+                statusText(t(.navInstallFailed))
                 actionButton(
-                    title: t("nav.retry"),
+                    title: t(.navRetry),
                     tint: .red,
                     foregroundColor: .red,
                     enabled: canStart(UpdateToolbarResolver.retryPlan(
@@ -176,7 +176,7 @@ struct UpdateCardsToolbar: View { // swiftlint:disable:this type_body_length
         ) {
             HStack(spacing: 8) {
                 statusIcon("checkmark.circle.fill", color: .green)
-                statusText(t("nav.updateNone"))
+                statusText(t(.navUpdateNone))
                 closeButton()
             }
         }
@@ -321,7 +321,7 @@ struct UpdateCardsToolbar: View { // swiftlint:disable:this type_body_length
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text(t("a.close")))
+        .accessibilityLabel(Text(t(.aClose)))
     }
     private func circularProgress(fraction: Double?, tint: Color) -> some View {
         Group {
@@ -345,40 +345,40 @@ struct UpdateCardsToolbar: View { // swiftlint:disable:this type_body_length
     private func availableActionTitle(_ availability: UpdateAvailability) -> String {
         switch availability {
         case .tools, .appAndTools:
-            return t("a.install")
+            return t(.aInstall)
         case .app:
-            return t("nav.download")
+            return t(.navDownload)
         }
     }
 
     private func installingDetail(_ progress: UpdateInstallProgress) -> String {
         switch progress.phase {
         case .downloading:
-            return t("nav.downloading")
+            return t(.navDownloading)
         case .verifying:
-            return t("nav.verifying")
+            return t(.navVerifying)
         case .extracting:
-            return t("nav.extracting")
+            return t(.navExtracting)
         case .installing:
-            return t("nav.preparingUpdate")
+            return t(.navPreparingUpdate)
         }
     }
     private func toolsInstallingText(_ progress: ToolsUpdateProgress) -> String {
-        let key: String
+        let key: LocalizedStringResource
         switch progress.phase {
         case .downloading:
-            key = "nav.downloading"
+            key = .navDownloading
         case .verifying:
-            key = "nav.verifying"
+            key = .navVerifying
         case .extracting:
-            key = "nav.extracting"
+            key = .navExtracting
         case .installing:
-            key = "nav.preparingUpdate"
+            key = .navPreparingUpdate
         }
         guard !progress.label.isEmpty else { return t(key) }
         return "\(t(key)) \(progress.label)"
     }
-    private func t(_ key: String) -> String {
+    private func t(_ key: LocalizedStringResource) -> String {
         L10n.string(key, language: language)
     }
     private var statusTextColor: Color {

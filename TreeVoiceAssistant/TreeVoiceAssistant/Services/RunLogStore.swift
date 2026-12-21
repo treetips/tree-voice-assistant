@@ -2,7 +2,7 @@ import Foundation
 
 /// 実行ログの保存。`logs/yyyyMMdd.log`（JST）に追記する。
 /// 起動時・終了時に30日より古いログを消す。
-struct RunLogStore: Sendable {
+nonisolated struct RunLogStore: Sendable {
     /// 保持日数。
     static let keepingDays = 30
 
@@ -88,7 +88,7 @@ struct RunLogStore: Sendable {
 }
 
 /// コマンドを実行し、呼び出し・結果をログ行に記録する。
-func runLogged(
+nonisolated func runLogged(
     _ command: RunCommand, _ executable: String, _ args: [String],
     _ workingDirectory: String?, lines: inout [String]
 ) async throws -> ProcessResult {

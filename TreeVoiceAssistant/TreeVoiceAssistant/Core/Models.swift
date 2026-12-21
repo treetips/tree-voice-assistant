@@ -3,7 +3,7 @@ import Foundation
 // MARK: - Main Tab
 
 /// 最上段タブの選択肢。設定とAboutは設定ダイアログで開くためタブには含めない。
-enum MainTab: String, Hashable, Identifiable, CaseIterable {
+nonisolated enum MainTab: String, Hashable, Identifiable, CaseIterable {
     case convert
 
     var id: String { rawValue }
@@ -12,7 +12,7 @@ enum MainTab: String, Hashable, Identifiable, CaseIterable {
 // MARK: - Voice Convert
 
 /// Whisperの文字起こしモデル。
-enum WhisperModel: String, Hashable, Identifiable, CaseIterable {
+nonisolated enum WhisperModel: String, Hashable, Identifiable, CaseIterable {
     case largeV3TurboCompressed = "Large v3 Turbo (compressed)"
     case largeV3Turbo = "Large v3 Turbo"
     case baseMultilingual = "Base (multilingual)"
@@ -42,7 +42,7 @@ enum WhisperModel: String, Hashable, Identifiable, CaseIterable {
 }
 
 /// TTSの音声合成モデル。
-enum TTSModel: String, Hashable, Identifiable, CaseIterable {
+nonisolated enum TTSModel: String, Hashable, Identifiable, CaseIterable {
     case qwen17B = "Qwen3-TTS-12Hz-1.7B"
     case qwen06B = "Qwen3-TTS-12Hz-0.6B"
     case irodoriV4Large = "Irodori-TTS-v4-Large"
@@ -91,13 +91,13 @@ enum TTSModel: String, Hashable, Identifiable, CaseIterable {
 }
 
 /// 選択中モデルに対応する合成用パラメータ。
-struct TTSModelResolution: Sendable, Equatable {
+nonisolated struct TTSModelResolution: Sendable, Equatable {
     var modelID: String
     var caption: String?
 }
 
 /// 選択中モデルに対応する合成用モデルIDとcaptionを解決する。Qwenはcaptionなし。
-func resolveTTSModel(selected: TTSModel, captionText: String) -> TTSModelResolution {
+nonisolated func resolveTTSModel(selected: TTSModel, captionText: String) -> TTSModelResolution {
     if selected.isIrodori {
         return TTSModelResolution(
             modelID: selected.irodoriHFCheckpoint ?? "Aratako/Irodori-TTS-v4.1-Small",
@@ -108,7 +108,7 @@ func resolveTTSModel(selected: TTSModel, captionText: String) -> TTSModelResolut
 }
 
 /// 対応する音声ファイルの拡張子。
-enum SupportedAudio {
+nonisolated enum SupportedAudio {
     static let extensions = ["wav", "mp3", "m4a", "flac", "aac", "ogg"]
 
     static func isAudio(_ url: URL) -> Bool {
@@ -119,7 +119,7 @@ enum SupportedAudio {
 // MARK: - Settings
 
 /// 外観モード。macOSの外観モードと同じくライト／ダーク／自動（システムに従う）。
-enum AppearanceMode: String, Hashable, Identifiable, CaseIterable {
+nonisolated enum AppearanceMode: String, Hashable, Identifiable, CaseIterable {
     case auto
     case light
     case dark
@@ -128,7 +128,7 @@ enum AppearanceMode: String, Hashable, Identifiable, CaseIterable {
 }
 
 /// 文字の大きさ。小さい／標準／大きい。
-enum FontSizeOption: String, Hashable, Identifiable, CaseIterable {
+nonisolated enum FontSizeOption: String, Hashable, Identifiable, CaseIterable {
     case small
     case standard
     case large
@@ -137,7 +137,7 @@ enum FontSizeOption: String, Hashable, Identifiable, CaseIterable {
 }
 
 /// サウンド選択肢。
-struct SoundOption: Identifiable, Hashable {
+nonisolated struct SoundOption: Identifiable, Hashable {
     let id = UUID()
     var name: String
     var isBundled: Bool
@@ -145,14 +145,14 @@ struct SoundOption: Identifiable, Hashable {
     /// 同梱のみサンプルprefixを付ける。
     func label(language: String) -> String {
         if isBundled {
-            return String(format: L10n.string("sample.prefix", language: language), name)
+            return L10n.string(.samplePrefix(name), language: language)
         }
         return name
     }
 }
 
 /// 壁紙選択肢。背景画像フォルダのファイル名を表示する。
-struct WallpaperOption: Identifiable, Hashable {
+nonisolated struct WallpaperOption: Identifiable, Hashable {
     let id = UUID()
     var name: String
 

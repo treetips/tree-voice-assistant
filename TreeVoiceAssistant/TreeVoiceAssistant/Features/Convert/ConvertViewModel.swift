@@ -147,7 +147,7 @@ final class ConvertViewModel {
             ?? WhisperModel.default.argmaxModelID
         let engine = transcriptionEngine
         let store = jobStore
-        let cancelledMessage = msg("v.cancelled")
+        let cancelledMessage = msg(.vCancelled)
         transcriptionTask = Task.detached {
             do {
                 try Task.checkCancellation()
@@ -177,7 +177,7 @@ final class ConvertViewModel {
     func cancelTranscription() {
         transcriptionTask?.cancel()
         jobStore.isCancellingTranscribing = true
-        jobStore.resultMessage = msg("v.cancelled")
+        jobStore.resultMessage = msg(.vCancelled)
     }
 
     /// 文字起こしの後処理。現行世代の場合のみメインアクターで状態を更新する。
@@ -228,7 +228,7 @@ final class ConvertViewModel {
         )
         let engine: any SpeechSynthesizer = selected.isIrodori ? irodoriSynthesizer : synthesizerEngine
         let store = jobStore
-        let cancelledMessage = msg("v.cancelled")
+        let cancelledMessage = msg(.vCancelled)
         synthesisTask = Task.detached {
             do {
                 try Task.checkCancellation()
@@ -259,7 +259,7 @@ final class ConvertViewModel {
         synthesisTask?.cancel()
         stopPlayback()
         jobStore.isCancellingSynthesis = true
-        jobStore.resultMessage = msg("v.cancelled")
+        jobStore.resultMessage = msg(.vCancelled)
     }
 
     /// 音声合成の後処理。現行世代の場合のみメインアクターで状態を更新する。

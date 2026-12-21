@@ -2,7 +2,7 @@ import Foundation
 
 /// モデル取得済みかの判定。初回実行の注意表示に使う。
 /// 取得先は `<基準>/models` に統一する。
-struct ModelCacheChecker: Sendable {
+nonisolated struct ModelCacheChecker: Sendable {
     var modelsURL: URL
     var appSupportURL: URL
     var legacyDocumentsURL: URL

@@ -38,14 +38,14 @@ extension ConvertViewModel {
             (try? store.load(maxParallel: ProcessInfo.processInfo.processorCount).settings.language) ?? ""
     }
 
-    func msg(_ key: String) -> String {
+    func msg(_ key: LocalizedStringResource) -> String {
         L10n.string(key, language: currentLanguage())
     }
 
     /// 実行段階の表示文。準備中は取得中、実行中は指定の文言。
-    func stageText(_ stage: EngineStage, runningKey: String) -> String {
+    func stageText(_ stage: EngineStage, runningKey: LocalizedStringResource) -> String {
         switch stage {
-        case .preparingModel: return msg("v.stage.downloading")
+        case .preparingModel: return msg(.vStageDownloading)
         case .running: return msg(runningKey)
         case .idle: return ""
         }

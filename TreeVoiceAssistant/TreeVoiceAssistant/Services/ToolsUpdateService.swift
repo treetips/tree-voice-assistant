@@ -1,7 +1,7 @@
 import Foundation
 
 /// tools単位の差分更新を行う。アプリ本体の更新処理とは独立する。
-struct ToolsUpdateService: Sendable {
+nonisolated struct ToolsUpdateService: Sendable {
     let paths: AppPaths
     let runner: ProcessRunner
 

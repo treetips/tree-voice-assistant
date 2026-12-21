@@ -2,7 +2,7 @@ import Foundation
 
 /// `tools-info.json`（GitHub Releasesで配布するtoolsのメタデータ）を表す型。
 /// アプリ本体の `UpdateInfo` とは独立して取得・更新する。
-struct ToolsInfo: Codable, Equatable, Sendable {
+nonisolated struct ToolsInfo: Codable, Equatable, Sendable {
     var schemaVersion: Int
     var tools: [ToolMetadata]
 
@@ -12,7 +12,7 @@ struct ToolsInfo: Codable, Equatable, Sendable {
 }
 
 /// 単一ツールの配布メタデータ。
-struct ToolMetadata: Codable, Equatable, Sendable {
+nonisolated struct ToolMetadata: Codable, Equatable, Sendable {
     var name: String
     var version: String
     var url: String
@@ -21,7 +21,7 @@ struct ToolMetadata: Codable, Equatable, Sendable {
 }
 
 /// `tools/.installed.json` に記録するインストール済みバージョン。
-struct InstalledTools: Codable, Equatable, Sendable {
+nonisolated struct InstalledTools: Codable, Equatable, Sendable {
     var tools: [String: String]
 
     init(tools: [String: String] = [:]) {
@@ -34,7 +34,7 @@ struct InstalledTools: Codable, Equatable, Sendable {
 }
 
 /// tools配布メタデータとローカル記録の読み書きを担う。
-struct ToolsInfoStore: Sendable {
+nonisolated struct ToolsInfoStore: Sendable {
     let paths: AppPaths
 
     init(paths: AppPaths) {
@@ -88,7 +88,7 @@ struct ToolsInfoStore: Sendable {
 }
 
 /// tools配布ZIPの展開規則と配置先。
-struct ToolLayout: Equatable, Sendable {
+nonisolated struct ToolLayout: Equatable, Sendable {
     let name: String
     let archiveRoot: String
     let destination: String
@@ -96,7 +96,7 @@ struct ToolLayout: Equatable, Sendable {
 }
 
 /// 対象プロジェクトが扱うtoolsの許可リスト。
-enum ToolsDistribution {
+nonisolated enum ToolsDistribution {
     static let layouts: [String: ToolLayout] = [
         "uv": ToolLayout(
             name: "uv",
