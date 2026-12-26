@@ -144,6 +144,8 @@ private struct LiquidGlassOverlayCardModifier: ViewModifier {
                         .clipShape(shape)
                 }
             }
+            // Why not 背景だけを角丸にするか: 内側の直角な塗りが四隅からはみ出さないようにするため。
+            .clipShape(shape)
     }
 }
 
