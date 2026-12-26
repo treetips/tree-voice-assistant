@@ -51,18 +51,20 @@ struct SettingsDialogView: View {
                     menuButton(section)
                 }
                 Spacer(minLength: 0)
-                Divider()
+                Divider().opacity(0.6)
                 menuButton(.about)
             }
             .frame(width: 208)
             .padding(12)
-            .background(.regularMaterial)
+            // Why not 不透明マテリアルにしないか: ダイアログ外枠のガラスを隠し、背景の透け感が消えるため。
+            .background(Color.primary.opacity(0.03))
 
-            Divider()
+            Divider().opacity(0.6)
 
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .environment(\.isGlassDialogContent, true)
         // 高さは固定し、セクション切替でダイアログが伸縮しないようにする。
         // 右コンテンツのスクロールは SettingsView / AboutView 側の ScrollView が担う。
         .frame(width: 760, height: 540)
