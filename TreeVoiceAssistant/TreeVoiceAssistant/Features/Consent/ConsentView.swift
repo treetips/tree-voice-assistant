@@ -23,7 +23,9 @@ struct ConsentView: View {
                     .lineLimit(nil)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(12)
             }
+            .glassDialogInnerCard()
 
             if requiresAgreement {
                 Toggle(isOn: $checked) {
@@ -45,6 +47,8 @@ struct ConsentView: View {
         }
         .padding(24)
         .frame(width: 560, height: 520)
+        .liquidGlassSheet()
+        .environment(\.isGlassDialogContent, true)
         .interactiveDismissDisabled(requiresAgreement)
     }
 }

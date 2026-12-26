@@ -33,6 +33,7 @@
 		E30000000000000000000015 /* GlassCTAButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000015 /* GlassCTAButton.swift */; };
 		E30000000000000000000040 /* FlowingLightBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000040 /* FlowingLightBackground.swift */; };
 		E30000000000000000000027 /* GlassCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000027 /* GlassCard.swift */; };
+		E30000000000000000000041 /* LiquidGlassDialog.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000041 /* LiquidGlassDialog.swift */; };
 		E30000000000000000000016 /* UpdateCheckController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000016 /* UpdateCheckController.swift */; };
 		E30000000000000000000017 /* L10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000017 /* L10n.swift */; };
 		E30000000000000000000018 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000018 /* AppTheme.swift */; };
@@ -106,6 +107,7 @@
 		F30000000000000000000015 /* GlassCTAButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassCTAButton.swift; sourceTree = "<group>"; };
 		F30000000000000000000040 /* FlowingLightBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowingLightBackground.swift; sourceTree = "<group>"; };
 		F30000000000000000000027 /* GlassCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassCard.swift; sourceTree = "<group>"; };
+		F30000000000000000000041 /* LiquidGlassDialog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidGlassDialog.swift; sourceTree = "<group>"; };
 		F30000000000000000000016 /* UpdateCheckController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateCheckController.swift; sourceTree = "<group>"; };
 		F30000000000000000000017 /* L10n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = L10n.swift; sourceTree = "<group>"; };
 		F30000000000000000000018 /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
@@ -261,6 +263,7 @@
 				F30000000000000000000015 /* GlassCTAButton.swift */,
 				F30000000000000000000040 /* FlowingLightBackground.swift */,
 				F30000000000000000000027 /* GlassCard.swift */,
+				F30000000000000000000041 /* LiquidGlassDialog.swift */,
 				F30000000000000000000016 /* UpdateCheckController.swift */,
 				F60000000000000000000003 /* ToolsInfo.swift */,
 				F60000000000000000000004 /* ToolsUpdateController.swift */,
@@ -505,6 +508,7 @@
 				E30000000000000000000015 /* GlassCTAButton.swift in Sources */,
 				E30000000000000000000040 /* FlowingLightBackground.swift in Sources */,
 				E30000000000000000000027 /* GlassCard.swift in Sources */,
+				E30000000000000000000041 /* LiquidGlassDialog.swift in Sources */,
 				E30000000000000000000016 /* UpdateCheckController.swift in Sources */,
 				E30000000000000000000017 /* L10n.swift in Sources */,
 				E30000000000000000000018 /* AppTheme.swift in Sources */,
