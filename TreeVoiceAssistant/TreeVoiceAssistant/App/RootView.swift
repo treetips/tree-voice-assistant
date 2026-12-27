@@ -381,11 +381,9 @@ extension RootView {
                 .padding(.leading, 8)
             #endif
             // Why not ウィンドウ背景ドラッグに任せないか: 背景ドラッグがボタンの mouseDown を奪うため、
-            // ボタンの無い余白だけをドラッグ領域にしてウィンドウを移動できるようにする。
-            Spacer(minLength: 0)
-                .frame(maxHeight: .infinity)
-                .contentShape(Rectangle())
-                .gesture(WindowDragGesture())
+            // ボタンの無い余白だけを AppKit のドラッグ領域にしてウィンドウを移動できるようにする。
+            WindowDragRepresentable()
+                .frame(maxWidth: .infinity, maxHeight: 24)
             UpdateCardsToolbar(
                 updateCheck: updateCheck,
                 toolsUpdate: toolsUpdate,

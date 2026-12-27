@@ -256,3 +256,18 @@ private final class MainWindowGlassProbeView: NSView {
     // プローブビュー自身がウィンドウのマウスイベントを吸収しないようにする。
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 }
+
+/// 上段バーのボタンが無い余白をウィンドウのドラッグ領域にする表現。
+/// ボタン類の上には置かず、このビューの上で押した場合だけウィンドウを移動する。
+struct WindowDragRepresentable: NSViewRepresentable {
+    func makeNSView(context: Context) -> WindowDragView { WindowDragView() }
+
+    func updateNSView(_ nsView: WindowDragView, context: Context) {}
+}
+
+/// 押下イベントをそのままウィンドウ移動へ渡すビュー。
+final class WindowDragView: NSView {
+    override func mouseDown(with event: NSEvent) {
+        window?.performDrag(with: event)
+    }
+}
