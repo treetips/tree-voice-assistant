@@ -97,4 +97,28 @@ struct SettingsViewModelTests {
         #expect(saved.settings.successSoundFolderPath == folder.path)
         #expect(saved.settings.successSound == "mine.mp3")
     }
+
+    @Test("Liquid Glass設定は保存・復元され、リセットで既定値へ戻る")
+    func glassSettingsPersistAndReset() throws {
+        let (store, _) = try makeEnv()
+        let viewModel = SettingsViewModel(store: store, soundService: SoundService())
+        viewModel.glassEnabled = false
+        viewModel.glassStyleIndex = 3
+        viewModel.glassTintOpacity = 0.5
+        viewModel.glassUseSeparateDarkTint = true
+        viewModel.glassLightTintOpacity = 0.2
+        viewModel.flushSaves()
+
+        let reloaded = SettingsViewModel(store: store, soundService: SoundService())
+        #expect(reloaded.glassEnabled == false)
+        #expect(reloaded.glassStyleIndex == 3)
+        #expect(reloaded.glassTintOpacity == 0.5)
+        #expect(reloaded.glassUseSeparateDarkTint == true)
+        #expect(reloaded.glassLightTintOpacity == 0.2)
+
+        reloaded.resetLiquidGlassSettings()
+        reloaded.flushSaves()
+        let restored = SettingsViewModel(store: store, soundService: SoundService())
+        #expect(restored.glassConfiguration == LiquidGlassConfiguration.default)
+    }
 }

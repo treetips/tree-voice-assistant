@@ -32,7 +32,7 @@ struct TreeVoiceAssistantApp: App {
             )
             .frame(minWidth: 800, minHeight: 600)
         }
-        .windowStyle(.automatic)
+        .windowStyle(.hiddenTitleBar)
         .commands {
             CommandGroup(after: .appInfo) {
                 Button(L10n.string(.menuCheckForUpdates, language: settings.language)) {

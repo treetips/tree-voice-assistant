@@ -11,6 +11,7 @@ struct ConvertView: View {
     private let toolsReady: Bool
     @State private var isDropTargeted = false
     @Environment(\.locale) private var locale
+    @Environment(\.liquidGlassConfiguration) private var glassConfiguration
 
     init(jobStore: ConvertJobStore, toolsReady: Bool = true) {
         self.jobStore = jobStore
@@ -48,7 +49,7 @@ struct ConvertView: View {
         switch jobStore.lastRunSucceeded {
         case true: return .green
         case false: return .red
-        case nil: return .secondary.opacity(0.4)
+        case nil: return glassConfiguration.glassEnabled ? Color.primary.opacity(0.16) : Color.secondary.opacity(0.4)
         }
     }
 
@@ -120,6 +121,7 @@ struct ConvertView: View {
                         } label: {
                             Text(t(.vFolderButton)).appFont(.body)
                         }
+                        .nativeGlassButtonStyle(enabled: glassConfiguration.glassEnabled)
                         TextField(t(.vLabelOutputFolder), text: $viewModel.outputFolderPath)
                             .appFont(.body)
                             .overlay(
@@ -167,6 +169,7 @@ private struct TranscriptionSection: View {
     var jobStore: ConvertJobStore
     var toolsReady: Bool
     var text: (LocalizedStringResource) -> String
+    @Environment(\.liquidGlassConfiguration) private var glassConfiguration
 
     var body: some View {
         GlassCard {
@@ -207,6 +210,7 @@ private struct TranscriptionSection: View {
                 GridRow {
                     TextEditor(text: $viewModel.transcriptionText)
                         .appFont(.body)
+                        .glassTextInputSurface(enabled: glassConfiguration.glassEnabled)
                         .frame(minHeight: 100)
                         .overlay(
                             Group {
@@ -240,6 +244,7 @@ private struct TtsSection: View {
     var jobStore: ConvertJobStore
     var toolsReady: Bool
     var text: (LocalizedStringResource) -> String
+    @Environment(\.liquidGlassConfiguration) private var glassConfiguration
 
     var body: some View {
         GlassCard {
@@ -275,6 +280,7 @@ private struct TtsSection: View {
                 GridRow {
                     TextEditor(text: $viewModel.speechText)
                         .appFont(.body)
+                        .glassTextInputSurface(enabled: glassConfiguration.glassEnabled)
                         .frame(minHeight: 100)
                         .disabled(jobStore.isSynthesizing)
                         .overlay(

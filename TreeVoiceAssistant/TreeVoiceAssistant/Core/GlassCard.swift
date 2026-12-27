@@ -26,6 +26,7 @@ struct GlassCard<Content: View, Label: View>: View {
     @ViewBuilder var label: () -> Label
 
     @Environment(\.isGlassDialogContent) private var isGlassDialogContent
+    @Environment(\.liquidGlassConfiguration) private var glassConfiguration
 
     init(tint: Color? = nil, @ViewBuilder content: @escaping () -> Content, @ViewBuilder label: @escaping () -> Label) {
         self.tint = tint
@@ -53,16 +54,36 @@ struct GlassCard<Content: View, Label: View>: View {
         if isGlassDialogContent {
             // Why not ガラスのままにしないか: ガラス製ダイアログの内側でガラスが二重になり、背景が濁るため。
             inner.glassDialogInnerCard()
+        } else if glassConfiguration.glassEnabled {
+            let shape = RoundedRectangle(cornerRadius: GlassStyle.cardCornerRadius, style: .continuous)
+            inner
+                .glassEffect(glass(), in: shape)
+                .overlay {
+                    shape.strokeBorder(Color.white.opacity(0.16), lineWidth: 1)
+                        .allowsHitTesting(false)
+                }
         } else {
-            inner.glassEffect(glass(), in: RoundedRectangle(cornerRadius: GlassStyle.cardCornerRadius))
+            // ガラス無効時は Liquid Glass を使わず、Material と任意の tint で従来の面を描く。
+            let shape = RoundedRectangle(cornerRadius: GlassStyle.cardCornerRadius, style: .continuous)
+            inner.background {
+                ZStack {
+                    shape.fill(.ultraThinMaterial)
+                    if let tint {
+                        shape.fill(tint)
+                    }
+                }
+            }
         }
     }
 
     private func glass() -> Glass {
         if let tint {
-            .regular.tint(tint).interactive()
-        } else {
-            .regular.interactive()
+            return .regular.tint(tint).interactive()
         }
+        if glassConfiguration.glassEnabled {
+            // ガラス本文の上でも面と縁の光沢が分かるよう、ごく薄い白ティントを載せる。
+            return .regular.tint(Color.white.opacity(0.07)).interactive()
+        }
+        return .regular.interactive()
     }
 }
