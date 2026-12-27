@@ -12,6 +12,8 @@ struct UpdateCardsToolbar: View { // swiftlint:disable:this type_body_length
     let colorScheme: ColorScheme
     var toolsInstallEnabled: Bool = true
 
+    @Environment(\.liquidGlassConfiguration) private var glassConfiguration
+
     private var state: UpdateToolbarState {
         UpdateToolbarResolver.resolve(
             appCard: updateCheck.card,
@@ -263,7 +265,13 @@ struct UpdateCardsToolbar: View { // swiftlint:disable:this type_body_length
             .padding(.vertical, 4)
             .padding(.top, 4)
             .frame(minHeight: 36)
-            .glassEffect(.regular.tint(tint.opacity(opacity)), in: Capsule())
+            .background {
+                if glassConfiguration.glassEnabled {
+                    Color.clear.glassEffect(.regular.tint(tint.opacity(opacity)), in: Capsule())
+                } else {
+                    Capsule().fill(.regularMaterial)
+                }
+            }
             // Why not 流光の黒い地まで置き換えるか: 更新ありの既存デザイン（ガラス地・青tint・文字色）を踏襲し、
             // 縁の光だけを追加するため。overlayなのでサイズも変わらない。
             .overlay {

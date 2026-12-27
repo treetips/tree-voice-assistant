@@ -126,6 +126,7 @@ private struct LiquidGlassSheetModifier: ViewModifier {
 private struct LiquidGlassOverlayCardModifier: ViewModifier {
     let cornerRadius: CGFloat
     let tintOpacity: Double
+    var glassConfiguration: LiquidGlassConfiguration?
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
@@ -134,14 +135,13 @@ private struct LiquidGlassOverlayCardModifier: ViewModifier {
         return
             content
             .background {
-                if #available(macOS 26, *) {
+                if let glassConfiguration {
+                    ConfigurableGlassBackground(configuration: glassConfiguration, shape: shape)
+                } else {
                     Color.clear.glassEffect(
                         Glass.regular.tint(Color.black.opacity(tintOpacity)),
                         in: shape
                     )
-                } else {
-                    GlassDialogFallbackBackdrop()
-                        .clipShape(shape)
                 }
             }
             // Why not 背景だけを角丸にするか: 内側の直角な塗りが四隅からはみ出さないようにするため。
@@ -156,7 +156,12 @@ extension View {
     }
 
     /// メインウィンドウ内のオーバーレイカードを Liquid Glass にする外枠。ウィンドウ設定は一切変更しない。
-    func liquidGlassOverlayCard(cornerRadius: CGFloat = 12, tintOpacity: Double = 0.15) -> some View {
-        modifier(LiquidGlassOverlayCardModifier(cornerRadius: cornerRadius, tintOpacity: tintOpacity))
+    func liquidGlassOverlayCard(
+        cornerRadius: CGFloat = 12,
+        tintOpacity: Double = 0.15,
+        glassConfiguration: LiquidGlassConfiguration? = nil
+    ) -> some View {
+        modifier(LiquidGlassOverlayCardModifier(
+            cornerRadius: cornerRadius, tintOpacity: tintOpacity, glassConfiguration: glassConfiguration))
     }
 }

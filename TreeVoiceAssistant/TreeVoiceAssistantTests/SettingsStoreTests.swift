@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Testing
 
 @testable import TreeVoiceAssistant
@@ -95,6 +96,48 @@ struct SettingsStoreTests {
         #expect(!SettingsStore.isValidColor("zzz"))
         #expect(!SettingsStore.isValidColor("#FFF"))
         #expect(!SettingsStore.isValidColor(""))
+    }
+
+    @Test("Liquid Glass設定は未指定の旧JSONでも既定値で復元され範囲外の値は丸められる")
+    func glassDefaultsAndClamping() throws {
+        let (store, file) = try makeStore()
+        let initial = try store.load(maxParallel: 8).settings
+        #expect(initial.glassEnabled == true)
+        #expect(initial.glassStyleIndex == 1)
+        #expect(initial.glassTintOpacity == LiquidGlassConfiguration.defaultTintOpacity)
+        #expect(initial.glassUseSeparateDarkTint == false)
+        #expect(initial.glassLightTintOpacity == LiquidGlassConfiguration.defaultLightTintOpacity)
+
+        let legacy = """
+            {"settings": {"language": "ja-JP"}, "convert": {
+              "whisperModel": "small", "transcriptionText": "",
+              "ttsModel": "default", "speechText": ""
+            }}
+            """
+        try legacy.write(to: file, atomically: true, encoding: .utf8)
+        let legacySettings = try store.load(maxParallel: 8).settings
+        #expect(legacySettings.glassEnabled == true)
+        #expect(legacySettings.glassStyleIndex == 1)
+
+        var corrupted = try store.load(maxParallel: 8)
+        corrupted.settings.glassStyleIndex = 99
+        corrupted.settings.glassTintOpacity = 5.0
+        corrupted.settings.glassLightTintOpacity = -1.0
+        try store.save(corrupted)
+        let clamped = try store.load(maxParallel: 8).settings
+        #expect(clamped.glassStyleIndex == 1)
+        #expect(clamped.glassTintOpacity == 0.6)
+        #expect(clamped.glassLightTintOpacity == 0.0)
+    }
+
+    @Test("Liquid Glassのスタイル別ティント補正とライト／ダーク切替が解決される")
+    func glassResolverTintOpacity() {
+        let config = LiquidGlassConfiguration(
+            glassTintOpacity: 0.3, glassUseSeparateDarkTint: true, glassLightTintOpacity: 0.1)
+        #expect(LiquidGlassStyleResolver.tintOpacity(settings: config, colorScheme: .dark) == 0.3)
+        #expect(LiquidGlassStyleResolver.tintOpacity(settings: config, colorScheme: .light) == 0.1)
+        let clear = LiquidGlassConfiguration(glassStyleIndex: 3, glassTintOpacity: 0.1)
+        #expect(LiquidGlassStyleResolver.tintOpacity(settings: clear, colorScheme: .dark) == 0.0)
     }
 }
 

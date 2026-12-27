@@ -117,6 +117,7 @@ struct SettingsView: View { // swiftlint:disable:this type_body_length
                                     selectSoundFolder(success: true)
                                 }
                                 .appFont(.body)
+                                .nativeGlassButtonStyle(enabled: viewModel.glassEnabled)
                                 Button {
                                     viewModel.refreshSounds(success: true)
                                 } label: {
@@ -162,6 +163,7 @@ struct SettingsView: View { // swiftlint:disable:this type_body_length
                                     selectSoundFolder(success: false)
                                 }
                                 .appFont(.body)
+                                .nativeGlassButtonStyle(enabled: viewModel.glassEnabled)
                                 Button {
                                     viewModel.refreshSounds(success: false)
                                 } label: {
@@ -285,6 +287,7 @@ struct SettingsView: View { // swiftlint:disable:this type_body_length
                                     selectWallpaperFolder()
                                 }
                                 .appFont(.body)
+                                .nativeGlassButtonStyle(enabled: viewModel.glassEnabled)
                                 Button {
                                     viewModel.refreshWallpapers()
                                 } label: {
@@ -372,11 +375,97 @@ struct SettingsView: View { // swiftlint:disable:this type_body_length
                     Text(t(.sGroupBasic)).appFont(.headline)
                 }
                 .frame(maxWidth: .infinity)
+
+                liquidGlassCard
                 }
             }
             .padding(.horizontal)
             .padding(.top, 16)
             .padding(.bottom, 0)
+    }
+
+    /// Liquid Glass の有効・無効、厚み、ティント濃さ、ライト／ダーク別ティント、リセットを行うカード。
+    private var liquidGlassCard: some View {
+        GlassCard {
+            Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 10) {
+                GridRow {
+                    Text(t(.sGlassEnabled)).appFont(.body)
+                    HStack {
+                        Toggle(t(.sGlassEnabled), isOn: $viewModel.glassEnabled)
+                            .labelsHidden()
+                            .toggleStyle(.switch)
+                        Spacer()
+                    }
+                }
+                Group {
+                    GridRow {
+                        Text(t(.sGlassStyle)).appFont(.body)
+                        HStack {
+                            Picker(t(.sGlassStyle), selection: $viewModel.glassStyleIndex) {
+                                Text(t(.sGlassStyleThin)).appFont(.body).tag(0)
+                                Text(t(.sGlassStyleRegular)).appFont(.body).tag(1)
+                                Text(t(.sGlassStyleThick)).appFont(.body).tag(2)
+                                Text(t(.sGlassStyleClear)).appFont(.body).tag(3)
+                            }
+                            .labelsHidden()
+                            .pickerStyle(.segmented)
+                            .frame(width: 280)
+                            Spacer()
+                        }
+                    }
+                    glassSliderRow(
+                        label: t(.sGlassTintOpacity),
+                        value: $viewModel.glassTintOpacity
+                    )
+                    GridRow {
+                        Text(t(.sGlassSeparateTint)).appFont(.body)
+                        HStack {
+                            Toggle(t(.sGlassSeparateTint), isOn: $viewModel.glassUseSeparateDarkTint)
+                                .labelsHidden()
+                                .toggleStyle(.switch)
+                            Spacer()
+                        }
+                    }
+                    if viewModel.glassUseSeparateDarkTint {
+                        glassSliderRow(
+                            label: t(.sGlassLightTintOpacity),
+                            value: $viewModel.glassLightTintOpacity
+                        )
+                    }
+                }
+                .disabled(!viewModel.glassEnabled)
+                GridRow {
+                    Text("")
+                    HStack {
+                        Button(t(.sGlassReset)) {
+                            viewModel.resetLiquidGlassSettings()
+                        }
+                        .appFont(.body)
+                        .nativeGlassButtonStyle(enabled: viewModel.glassEnabled)
+                        Spacer()
+                    }
+                }
+            }
+            .padding(.vertical, 4)
+        } label: {
+            Text("Liquid Glass").appFont(.headline)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func glassSliderRow(label: String, value: Binding<Double>) -> some View {
+        GridRow {
+            Text(label).appFont(.body)
+            HStack(spacing: 8) {
+                Slider(value: value, in: 0...LiquidGlassConfiguration.maxTintOpacity, step: 0.01)
+                    .frame(width: 160)
+                Text("\(Int((value.wrappedValue * 100).rounded()))%")
+                    .appFont(.caption)
+                    .monospacedDigit()
+                    .frame(width: 40, alignment: .trailing)
+                Spacer()
+            }
+        }
     }
 
     /// 枠で囲んだラジオ風ボタン。ラベルの左にアイコンを表示する。

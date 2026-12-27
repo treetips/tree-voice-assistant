@@ -232,6 +232,42 @@ final class SettingsViewModel { // swiftlint:disable:this type_body_length
     var wallpaperBackgroundColorHex: String = "#1E1E1E" {
         didSet { scheduleSave() }
     }
+    var glassEnabled: Bool = true {
+        didSet { scheduleSave() }
+    }
+    // 範囲外の値は glassConfiguration / save 側で丸める（didSet 内の自己代入は再帰を招くため行わない）。
+    var glassStyleIndex: Int = 1 {
+        didSet { scheduleSave() }
+    }
+    var glassTintOpacity: Double = LiquidGlassConfiguration.defaultTintOpacity {
+        didSet { scheduleSave() }
+    }
+    var glassUseSeparateDarkTint: Bool = false {
+        didSet { scheduleSave() }
+    }
+    var glassLightTintOpacity: Double = LiquidGlassConfiguration.defaultLightTintOpacity {
+        didSet { scheduleSave() }
+    }
+
+    /// 描画側へ渡す Liquid Glass 設定のスナップショット。
+    var glassConfiguration: LiquidGlassConfiguration {
+        LiquidGlassConfiguration(
+            glassEnabled: glassEnabled,
+            glassStyleIndex: glassStyleIndex,
+            glassTintOpacity: glassTintOpacity,
+            glassUseSeparateDarkTint: glassUseSeparateDarkTint,
+            glassLightTintOpacity: glassLightTintOpacity
+        )
+    }
+
+    /// Liquid Glass 関連の設定だけを既定値へ戻す。
+    func resetLiquidGlassSettings() {
+        glassEnabled = true
+        glassStyleIndex = 1
+        glassTintOpacity = LiquidGlassConfiguration.defaultTintOpacity
+        glassUseSeparateDarkTint = false
+        glassLightTintOpacity = LiquidGlassConfiguration.defaultLightTintOpacity
+    }
 
     /// 保存予約。連続した変更を1回の書き込みにまとめる。
     private func scheduleSave() {
@@ -366,6 +402,11 @@ final class SettingsViewModel { // swiftlint:disable:this type_body_length
         // シャッフル設定を復元する。wallpapers設定後に代入し、タイマーが候補を参照できるようにする。
         wallpaperRandom = saved.wallpaperRandom
         wallpaperShuffleInterval = saved.wallpaperShuffleInterval
+        glassEnabled = saved.glassEnabled
+        glassStyleIndex = saved.glassStyleIndex
+        glassTintOpacity = saved.glassTintOpacity
+        glassUseSeparateDarkTint = saved.glassUseSeparateDarkTint
+        glassLightTintOpacity = saved.glassLightTintOpacity
     }
 
     private func save() {
@@ -401,6 +442,12 @@ final class SettingsViewModel { // swiftlint:disable:this type_body_length
         updated.settings.shuffleMinutes = wallpaperShuffleInterval
         updated.settings.wallpaperShuffleTime = wallpaperShuffleInterval
         updated.settings.wallpaperShuffleIntervalMinutes = wallpaperShuffleInterval
+        let glass = glassConfiguration
+        updated.settings.glassEnabled = glass.glassEnabled
+        updated.settings.glassStyleIndex = glass.glassStyleIndex
+        updated.settings.glassTintOpacity = glass.glassTintOpacity
+        updated.settings.glassUseSeparateDarkTint = glass.glassUseSeparateDarkTint
+        updated.settings.glassLightTintOpacity = glass.glassLightTintOpacity
         try? store.save(updated)
     }
 

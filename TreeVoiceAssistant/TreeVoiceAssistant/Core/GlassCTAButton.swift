@@ -11,22 +11,14 @@ struct GlassCTAButton: View {
     var flowingLight: Bool = false
     var action: () -> Void
 
+    @Environment(\.liquidGlassConfiguration) private var glassConfiguration
+
     var body: some View {
         Button(action: action) {
-            if flowingLight {
-                label
-                    .background {
-                        FlowingLightBackground(
-                            shape: RoundedRectangle(
-                                cornerRadius: GlassStyle.ctaCornerRadius, style: .continuous)
-                        )
-                    }
+            if glassConfiguration.glassEnabled {
+                glassLabel
             } else {
-                label
-                    .glassEffect(
-                        .regular.tint(Color.accentColor.opacity(GlassStyle.ctaTintOpacity)).interactive(),
-                        in: RoundedRectangle(cornerRadius: GlassStyle.ctaCornerRadius)
-                    )
+                legacyLabel
             }
         }
         .buttonStyle(.plain)
@@ -34,11 +26,54 @@ struct GlassCTAButton: View {
         .opacity(disabled ? 0.5 : 1)
     }
 
+    /// ガラス有効時: 黒い塗りを使わず、ガラス面の上に縁の流光だけを重ねる。
+    private var glassLabel: some View {
+        let shape = RoundedRectangle(cornerRadius: GlassStyle.ctaCornerRadius, style: .continuous)
+        return label
+            .foregroundStyle(Color.primary)
+            .glassEffect(
+                .regular.tint(Color.accentColor.opacity(flowingLight ? 0.35 : 0.14)).interactive(),
+                in: shape
+            )
+            .overlay {
+                if flowingLight {
+                    FlowingLightBackground(shape: shape, borderOnly: true)
+                        .allowsHitTesting(false)
+                }
+            }
+    }
+
+    /// ガラス無効時の従来表現。
+    private var legacyLabel: some View {
+        Group {
+            if flowingLight {
+                label
+                    .foregroundStyle(Color.white)
+                    .background {
+                        FlowingLightBackground(
+                            shape: RoundedRectangle(
+                                cornerRadius: GlassStyle.ctaCornerRadius, style: .continuous)
+                        )
+                    }
+            } else {
+                // ガラス無効時は Liquid Glass を使わず、Material にテーマカラーの tint を重ねる。
+                let shape = RoundedRectangle(cornerRadius: GlassStyle.ctaCornerRadius, style: .continuous)
+                label
+                    .foregroundStyle(Color.primary)
+                    .background {
+                        ZStack {
+                            shape.fill(.ultraThinMaterial)
+                            shape.fill(Color.accentColor.opacity(GlassStyle.ctaTintOpacity))
+                        }
+                    }
+            }
+        }
+    }
+
     private var label: some View {
         Text(title)
             .appFont(.headline)
             .fontWeight(flowingLight ? .semibold : nil)
-            .foregroundStyle(flowingLight ? Color.white : Color.primary)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 8)
             .contentShape(Rectangle())

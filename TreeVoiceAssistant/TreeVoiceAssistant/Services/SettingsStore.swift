@@ -106,6 +106,17 @@ nonisolated struct ScreenSettings: Codable, Equatable {
     /// `wallpaperShuffleInterval` の別名 (互換用).
     var wallpaperShuffleIntervalMinutes: Int = 1
 
+    /// Liquid Glass を有効にするか。無効時はカスタムガラス面を Material 等へ切り替える。
+    var glassEnabled: Bool = true
+    /// ガラスの厚み（0: thin, 1: regular, 2: thick, 3: clear）。
+    var glassStyleIndex: Int = 1
+    /// ダークモード時のティント不透明度（0.0〜0.6）。
+    var glassTintOpacity: Double = LiquidGlassConfiguration.defaultTintOpacity
+    /// ライト／ダークでティント不透明度を分けるか。
+    var glassUseSeparateDarkTint: Bool = false
+    /// ライトモード時のティント不透明度（0.0〜0.6）。
+    var glassLightTintOpacity: Double = LiquidGlassConfiguration.defaultLightTintOpacity
+
     enum CodingKeys: String, CodingKey {
         case showOsNotification, playSound, successSound, errorSound, successSoundRandom
         case errorSoundRandom, language
@@ -115,6 +126,7 @@ nonisolated struct ScreenSettings: Codable, Equatable {
         case shuffleWallpaper, shuffleEnabled, isRandom, isShuffle
         case wallpaperShuffleInterval, wallpaperShuffleMinutes, wallpaperRandomInterval
         case shuffleInterval, shuffleMinutes, wallpaperShuffleTime, wallpaperShuffleIntervalMinutes
+        case glassEnabled, glassStyleIndex, glassTintOpacity, glassUseSeparateDarkTint, glassLightTintOpacity
     }
 
     init() {
@@ -148,6 +160,20 @@ nonisolated struct ScreenSettings: Codable, Equatable {
         shuffleMinutes = 1
         wallpaperShuffleTime = 1
         wallpaperShuffleIntervalMinutes = 1
+        glassEnabled = true
+        glassStyleIndex = 1
+        glassTintOpacity = LiquidGlassConfiguration.defaultTintOpacity
+        glassUseSeparateDarkTint = false
+        glassLightTintOpacity = LiquidGlassConfiguration.defaultLightTintOpacity
+    }
+
+    /// Liquid Glass 設定を保存可能な範囲へ丸める。
+    mutating func sanitizeGlass() {
+        glassStyleIndex = LiquidGlassConfiguration.sanitizeStyleIndex(glassStyleIndex)
+        glassTintOpacity = LiquidGlassConfiguration.sanitizeTintOpacity(
+            glassTintOpacity, fallback: LiquidGlassConfiguration.defaultTintOpacity)
+        glassLightTintOpacity = LiquidGlassConfiguration.sanitizeTintOpacity(
+            glassLightTintOpacity, fallback: LiquidGlassConfiguration.defaultLightTintOpacity)
     }
 
     static func defaults() -> ScreenSettings {
@@ -219,6 +245,14 @@ nonisolated struct ScreenSettings: Codable, Equatable {
         shuffleMinutes = resolvedInterval
         wallpaperShuffleTime = resolvedInterval
         wallpaperShuffleIntervalMinutes = resolvedInterval
+        glassEnabled = try container.decodeIfPresent(Bool.self, forKey: .glassEnabled) ?? true
+        glassStyleIndex = try container.decodeIfPresent(Int.self, forKey: .glassStyleIndex) ?? 1
+        glassTintOpacity = try container.decodeIfPresent(Double.self, forKey: .glassTintOpacity)
+            ?? LiquidGlassConfiguration.defaultTintOpacity
+        glassUseSeparateDarkTint = try container.decodeIfPresent(Bool.self, forKey: .glassUseSeparateDarkTint) ?? false
+        glassLightTintOpacity = try container.decodeIfPresent(Double.self, forKey: .glassLightTintOpacity)
+            ?? LiquidGlassConfiguration.defaultLightTintOpacity
+        sanitizeGlass()
     }
 }
 
@@ -260,7 +294,9 @@ nonisolated final class SettingsStore: Sendable {
             try writeLocked(defaults)
             return defaults
         }
-        return decoded
+        var sanitized = decoded
+        sanitized.settings.sanitizeGlass()
+        return sanitized
     }
 
     func save(_ file: AppSettingsFile) throws {

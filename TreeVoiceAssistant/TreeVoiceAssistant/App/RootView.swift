@@ -46,15 +46,33 @@ struct RootView: View { // swiftlint:disable:this type_body_length
 
     var body: some View {
         ZStack {
-            backgroundColor
-            backgroundImage
             VStack(spacing: 0) {
                 topTabBar
                 ZStack {
+                    if !settings.glassEnabled {
+                        contentBackdrop
+                    }
                     detailContent
                         .padding(.top, 8)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .clipped()
+            }
+            .background {
+                if settings.glassEnabled {
+                    // バーと本体を別々のガラス面にすると継ぎ目に縁線が出るため、1枚のガラス面で敷き通す。
+                    ZStack {
+                        if wallpaperURL != nil {
+                            backgroundImage.opacity(0.25)
+                        }
+                        ConfigurableGlassBackground(
+                            configuration: settings.glassConfiguration,
+                            shape: Rectangle()
+                        )
+                    }
+                    .allowsHitTesting(false)
+                    .ignoresSafeArea(edges: .top)
+                }
             }
             // Why not 背景タップで遮るだけにするか: ポインタ以外にキーボードフォーカスが背後へ届くため。
             .disabled(settingsDialog.isPresented)
@@ -62,27 +80,14 @@ struct RootView: View { // swiftlint:disable:this type_body_length
                 settingsDialogOverlay
             }
         }
-        .toolbar {
-            #if DEBUG
-            ToolbarItem(placement: .principal) {
-                DevelopmentBadge(language: settings.language, fontScale: AppTheme.fontScale(for: settings.fontSize))
-            }
-            #endif
-            ToolbarItemGroup(placement: .primaryAction) {
-                Button {
-                    settingsDialog.open(.basic)
-                } label: {
-                    Image(systemName: "gearshape")
-                }
-                .help(L10n.string(.navSettings, language: settings.language))
-                Button {
-                    settingsDialog.open(.about)
-                } label: {
-                    Image(systemName: "info.circle")
-                }
-                .help(L10n.string(.navAbout, language: settings.language))
-            }
+        .background {
+            MainWindowGlassConfigurator(
+                glassEnabled: settings.glassEnabled,
+                fallbackBackgroundColor: NSColor(backgroundColor)
+            )
         }
+        .ignoresSafeArea(edges: [.top])
+        .environment(\.liquidGlassConfiguration, settings.glassConfiguration)
         .environment(\.locale, settings.effectiveLocale)
         .preferredColorScheme(appearanceScheme)
         .environment(\.sizeCategory, AppTheme.sizeCategory(for: settings.fontSize))
@@ -319,9 +324,19 @@ struct RootView: View { // swiftlint:disable:this type_body_length
 }
 
 extension RootView {
-    /// 最上段タブ。変換系画面だけを並べ、実行中はアイコンと進捗で状態を示す。
+    /// ガラス無効時のメインコンテンツの背面（従来のベタ塗り背景と壁紙）。
+    private var contentBackdrop: some View {
+        ZStack {
+            backgroundColor
+            backgroundImage
+        }
+    }
+
+    /// 最上段バー。信号ボタンの右にタブと開発バッジを並べ、右端に更新ピルと設定／Aboutをまとめる。
     private var topTabBar: some View {
         HStack(spacing: 4) {
+            // 赤黄緑のトラフィックライト領域を空け、タブを同じ行に並べる（外側paddingと合わせ84pt）。
+            Color.clear.frame(width: 72, height: 1)
             ForEach(MainTab.allCases) { item in
                 let selected = navigation.selection == item
                 Button {
@@ -329,7 +344,8 @@ extension RootView {
                 } label: {
                     HStack(spacing: 6) {
                         if isItemRunning(item) {
-                            TabLoadingIcon(tint: selected ? .white : .accentColor)
+                            TabLoadingIcon(
+                                tint: selected && !settings.glassEnabled ? .white : .accentColor)
                         } else {
                             Image(systemName: item.systemImage)
                         }
@@ -338,22 +354,19 @@ extension RootView {
                         if item == .convert, convertJobStore.isRunning {
                             Text(convertProgressLabel)
                                 .font(AppTheme.font(.caption, scale: fontScale))
-                                .foregroundStyle(selected ? Color.white : Color.accentColor)
+                                .foregroundStyle(selected && !settings.glassEnabled ? Color.white : Color.accentColor)
                         }
                     }
                     .fontWeight(selected ? .semibold : .regular)
-                    .foregroundStyle(selected ? Color.white : Color.primary)
+                    .foregroundStyle(selected ? (settings.glassEnabled ? Color.primary : Color.white) : Color.primary)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 7)
-                    .background(
-                        RoundedRectangle(cornerRadius: 8)
-                            .fill(selected ? Color.accentColor : Color(nsColor: .controlBackgroundColor))
-                    )
-                    .background(alignment: .bottom) {
+                    .modifier(TabChipGlassModifier(isActive: selected, nativeGlass: settings.glassEnabled))
+                    .overlay(alignment: .bottom) {
                         VStack(spacing: 0) {
                             Spacer(minLength: 0)
                             if item == .convert, convertJobStore.isRunning {
-                                IndeterminateLinearBar(tint: selected ? .white : .accentColor)
+                                IndeterminateLinearBar(tint: selected && !settings.glassEnabled ? .white : .accentColor)
                             }
                         }
                     }
@@ -362,7 +375,17 @@ extension RootView {
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
+            #if DEBUG
+            DevelopmentBadge(language: settings.language, fontScale: fontScale)
+                .allowsHitTesting(false)
+                .padding(.leading, 8)
+            #endif
+            // Why not ウィンドウ背景ドラッグに任せないか: 背景ドラッグがボタンの mouseDown を奪うため、
+            // ボタンの無い余白だけをドラッグ領域にしてウィンドウを移動できるようにする。
             Spacer(minLength: 0)
+                .frame(maxHeight: .infinity)
+                .contentShape(Rectangle())
+                .gesture(WindowDragGesture())
             UpdateCardsToolbar(
                 updateCheck: updateCheck,
                 toolsUpdate: toolsUpdate,
@@ -371,12 +394,54 @@ extension RootView {
                 colorScheme: appearanceScheme,
                 toolsInstallEnabled: !convertJobStore.isRunning
             )
+            // ネイティブ .toolbar に入れると標準のツールバー枠に吸収されるため、コンテンツ側の HStack に置く。
+            HStack(spacing: 10) {
+                tabBarIconButton(
+                    systemImage: "gearshape", help: L10n.string(.navSettings, language: settings.language)
+                ) { settingsDialog.open(.basic) }
+                tabBarIconButton(
+                    systemImage: "info.circle", help: L10n.string(.navAbout, language: settings.language)
+                ) { settingsDialog.open(.about) }
+            }
         }
+        .frame(height: 36)
         .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .background(.ultraThinMaterial)
+        .background {
+            if settings.glassEnabled {
+                // 背面の共通ガラス面（VStackのbackground）をそのまま透かす。
+                Color.clear
+            } else {
+                backgroundColor
+            }
+        }
         .overlay(alignment: .bottom) {
-            Divider()
+            if !settings.glassEnabled {
+                Divider()
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func tabBarIconButton(
+        systemImage: String, help: String, action: @escaping () -> Void
+    ) -> some View {
+        if settings.glassEnabled {
+            Button(action: action) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 13, weight: .medium))
+            }
+            .buttonStyle(.glass)
+            .help(help)
+        } else {
+            Button(action: action) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 12, weight: .medium))
+                    .frame(width: 28, height: 24)
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .background(Capsule().fill(Color.primary.opacity(0.06)))
+            .help(help)
         }
     }
 
@@ -420,7 +485,7 @@ extension RootView {
             .environment(\.appFontScale, AppTheme.fontScale(for: settings.fontSize))
             // Why not シート用修飾子にしないか: このダイアログはウィンドウ内オーバーレイであり、
             // シート用のウィンドウ透明化を行うとメインウィンドウの背景・層が壊れるため。
-            .liquidGlassOverlayCard(cornerRadius: 12)
+            .liquidGlassOverlayCard(cornerRadius: 12, glassConfiguration: settings.glassConfiguration)
             .shadow(color: .black.opacity(0.35), radius: 24, y: 8)
             .onExitCommand {
                 settingsDialog.close()
