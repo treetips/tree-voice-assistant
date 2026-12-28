@@ -324,6 +324,20 @@ struct RootView: View { // swiftlint:disable:this type_body_length
 }
 
 extension RootView {
+    /// 上段タブへ渡す表示内容。実行中のタブは不確定バーと実行中ラベルを持つ。
+    private var headerTabItems: [HeaderTabTrack.Item] {
+        MainTab.allCases.map { item in
+            let running = isItemRunning(item)
+            return HeaderTabTrack.Item(
+                id: item,
+                title: item.title(language: settings.language),
+                systemImage: item.systemImage,
+                isRunning: running,
+                progressText: running ? convertProgressLabel : nil
+            )
+        }
+    }
+
     /// ガラス無効時のメインコンテンツの背面（従来のベタ塗り背景と壁紙）。
     private var contentBackdrop: some View {
         ZStack {
@@ -337,44 +351,15 @@ extension RootView {
         HStack(spacing: 4) {
             // 赤黄緑のトラフィックライト領域を空け、タブを同じ行に並べる（外側paddingと合わせ84pt）。
             Color.clear.frame(width: 72, height: 1)
-            ForEach(MainTab.allCases) { item in
-                let selected = navigation.selection == item
-                Button {
-                    navigation.selection = item
-                } label: {
-                    HStack(spacing: 6) {
-                        if isItemRunning(item) {
-                            TabLoadingIcon(
-                                tint: selected && !settings.glassEnabled ? .white : .accentColor)
-                        } else {
-                            Image(systemName: item.systemImage)
-                        }
-                        Text(item.title(language: settings.language))
-                            .font(AppTheme.font(.body, scale: fontScale))
-                        if item == .convert, convertJobStore.isRunning {
-                            Text(convertProgressLabel)
-                                .font(AppTheme.font(.caption, scale: fontScale))
-                                .foregroundStyle(selected && !settings.glassEnabled ? Color.white : Color.accentColor)
-                        }
-                    }
-                    .fontWeight(selected ? .semibold : .regular)
-                    .foregroundStyle(selected ? (settings.glassEnabled ? Color.primary : Color.white) : Color.primary)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 7)
-                    .modifier(TabChipGlassModifier(isActive: selected, nativeGlass: settings.glassEnabled))
-                    .overlay(alignment: .bottom) {
-                        VStack(spacing: 0) {
-                            Spacer(minLength: 0)
-                            if item == .convert, convertJobStore.isRunning {
-                                IndeterminateLinearBar(tint: selected && !settings.glassEnabled ? .white : .accentColor)
-                            }
-                        }
-                    }
-                    .contentShape(RoundedRectangle(cornerRadius: 8))
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(selected ? .isSelected : [])
-            }
+            HeaderTabTrack(
+                selection: Binding(
+                    get: { navigation.selection },
+                    set: { navigation.selection = $0 }
+                ),
+                items: headerTabItems,
+                glassEnabled: settings.glassEnabled,
+                fontScale: fontScale
+            )
             #if DEBUG
             DevelopmentBadge(language: settings.language, fontScale: fontScale)
                 .allowsHitTesting(false)
@@ -514,6 +499,115 @@ extension RootView {
             }
             escapeKeyMonitor = nil
         }
+    }
+}
+
+/// 上段タブ群。1つの帯（トラック）にまとめ、選択中のタブだけをアクセント色のピルで示す。
+/// 非選択タブには常時の背景を付けず、ホバー時だけ薄い背景を出す。
+/// タブごとに独立したガラス面や枠を与えると、設定アイコンなどと同じ「押せるボタン」に見えて
+/// 切り替え可能な選択肢だと伝わらないため、面は帯全体で1枚だけにする。
+struct HeaderTabTrack: View {
+    struct Item: Identifiable, Equatable {
+        let id: MainTab
+        let title: String
+        let systemImage: String
+        let isRunning: Bool
+        /// 実行中にラベル右へ出す補助ラベル。`nil` なら出さない。
+        let progressText: String?
+    }
+
+    @Binding var selection: MainTab
+    let items: [Item]
+    let glassEnabled: Bool
+    let fontScale: CGFloat
+
+    @State private var hoveredID: MainTab?
+    @Namespace private var selectedPill
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(items) { item in
+                if items.count == 1 {
+                    // Why not ボタンにするか: 切り替え先が1つしかないと押しても何も変わらず、死んだボタンになるため。
+                    tabLabel(item, selected: true, hovering: false)
+                } else {
+                    tabButton(item)
+                }
+            }
+        }
+        .padding(2)
+        .background { trackBackground }
+        .animation(.snappy(duration: 0.2), value: selection)
+    }
+
+    @ViewBuilder
+    private var trackBackground: some View {
+        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
+        if glassEnabled {
+            Color.clear.glassEffect(.regular, in: shape)
+        } else {
+            shape.fill(Color(nsColor: .controlBackgroundColor))
+        }
+    }
+
+    private func tabButton(_ item: Item) -> some View {
+        let selected = selection == item.id
+        let hovering = hoveredID == item.id
+        return Button {
+            selection = item.id
+        } label: {
+            tabLabel(item, selected: selected, hovering: hovering)
+        }
+        .buttonStyle(.plain)
+        .onHover { isHovering in
+            if isHovering {
+                hoveredID = item.id
+            } else if hoveredID == item.id {
+                hoveredID = nil
+            }
+        }
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private func tabLabel(_ item: Item, selected: Bool, hovering: Bool) -> some View {
+        let tint: Color = selected ? .white : .accentColor
+        return HStack(spacing: 6) {
+            if item.isRunning {
+                TabLoadingIcon(tint: tint)
+            } else {
+                Image(systemName: item.systemImage)
+            }
+            Text(item.title)
+                .font(AppTheme.font(.body, scale: fontScale))
+            if let progressText = item.progressText {
+                Text(progressText)
+                    .font(AppTheme.font(.caption, scale: fontScale))
+                    .foregroundStyle(tint)
+            }
+        }
+        .fontWeight(selected ? .semibold : .regular)
+        .foregroundStyle(selected ? Color.white : Color.primary)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 6)
+        .background {
+            if selected {
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(Color.accentColor)
+                    .matchedGeometryEffect(id: "selectedTabPill", in: selectedPill)
+            } else if hovering {
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(Color.primary.opacity(0.08))
+            }
+        }
+        .overlay(alignment: .bottom) {
+            VStack(spacing: 0) {
+                Spacer(minLength: 0)
+                if item.isRunning {
+                    IndeterminateLinearBar(tint: tint)
+                }
+            }
+        }
+        .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 }
 

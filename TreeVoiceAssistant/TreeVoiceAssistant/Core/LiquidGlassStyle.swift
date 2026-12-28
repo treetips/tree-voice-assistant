@@ -130,27 +130,6 @@ struct ConfigurableGlassBackground<S: Shape>: View {
     }
 }
 
-/// タブの背景。OS標準のLiquid Glassまたは従来の塗りを適用する。
-/// タブが隣接して1つに結合しないよう、GlassEffectContainer でまとめず1枚ずつ独立したガラス面にする。
-struct TabChipGlassModifier: ViewModifier {
-    var isActive: Bool
-    var nativeGlass: Bool
-
-    func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
-        if nativeGlass {
-            let glass = isActive
-                ? Glass.regular.tint(Color.accentColor.opacity(0.25)).interactive()
-                : Glass.regular.interactive()
-            content.glassEffect(glass, in: shape)
-        } else {
-            content.background {
-                shape.fill(isActive ? Color.accentColor : Color(nsColor: .controlBackgroundColor))
-            }
-        }
-    }
-}
-
 extension View {
     /// ガラス有効時は OS 標準の `.glass` ボタンスタイルを適用する（OS標準部品との二重ガラスを許容する）。
     @ViewBuilder
