@@ -123,45 +123,9 @@ private struct LiquidGlassSheetModifier: ViewModifier {
     }
 }
 
-private struct LiquidGlassOverlayCardModifier: ViewModifier {
-    let cornerRadius: CGFloat
-    let tintOpacity: Double
-    var glassConfiguration: LiquidGlassConfiguration?
-
-    func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-        // Why not シート用のウィンドウプローブを併用しないか: ウィンドウ内オーバーレイでは
-        // メインウィンドウ本体の層が透明化・非表示化されて画面全体が壊れるため。
-        return
-            content
-            .background {
-                if let glassConfiguration {
-                    ConfigurableGlassBackground(configuration: glassConfiguration, shape: shape)
-                } else {
-                    Color.clear.glassEffect(
-                        Glass.regular.tint(Color.black.opacity(tintOpacity)),
-                        in: shape
-                    )
-                }
-            }
-            // Why not 背景だけを角丸にするか: 内側の直角な塗りが四隅からはみ出さないようにするため。
-            .clipShape(shape)
-    }
-}
-
 extension View {
     /// 独立した `.sheet` のシート全体を1枚の Liquid Glass にする。外周に余白を入れずダイアログ本体の最後に掛ける。
     func liquidGlassSheet(cornerRadius: CGFloat = 10, tintOpacity: Double = 0.15) -> some View {
         modifier(LiquidGlassSheetModifier(cornerRadius: cornerRadius, tintOpacity: tintOpacity))
-    }
-
-    /// メインウィンドウ内のオーバーレイカードを Liquid Glass にする外枠。ウィンドウ設定は一切変更しない。
-    func liquidGlassOverlayCard(
-        cornerRadius: CGFloat = 12,
-        tintOpacity: Double = 0.15,
-        glassConfiguration: LiquidGlassConfiguration? = nil
-    ) -> some View {
-        modifier(LiquidGlassOverlayCardModifier(
-            cornerRadius: cornerRadius, tintOpacity: tintOpacity, glassConfiguration: glassConfiguration))
     }
 }
