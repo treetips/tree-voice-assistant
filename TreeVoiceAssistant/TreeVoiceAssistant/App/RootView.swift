@@ -7,7 +7,7 @@ import SwiftUI
 /// 背景画像切替のクロスフェード時間（秒）。
 private let wallpaperCrossfadeSeconds: Double = 0.5
 
-/// 最上段タブ＋コンテンツ。設定とAboutはダイアログで開く。
+/// 最上段タブ＋コンテンツ。設定とAboutは独立ウィンドウで開く。
 /// 背景に設定画面で選んだ壁紙（不透明度・背景色付き）を表示し、選択言語を適用する。
 /// 更新ダイアログは常時表示のここで出す（メニュー操作時も前面に表示するため）。
 struct RootView: View { // swiftlint:disable:this type_body_length
@@ -22,8 +22,6 @@ struct RootView: View { // swiftlint:disable:this type_body_length
     // 直前に背景画像の切替が起きた時刻。フェードの中断判定に使う。
     @State private var lastWallpaperChangeDate = Date.distantPast
     @State private var showUsageConsent = false
-    // ダイアログ表示中のEscキー監視。表示が終わったら必ず外す。
-    @State private var escapeKeyMonitor: Any?
     private let agreementStore = AgreementStore(paths: AppPaths())
 
     // @MainActorの状態は呼び出し側で生成して渡す。
@@ -74,14 +72,9 @@ struct RootView: View { // swiftlint:disable:this type_body_length
                     .ignoresSafeArea(edges: .top)
                 }
             }
-            // Why not 背景タップで遮るだけにするか: ポインタ以外にキーボードフォーカスが背後へ届くため。
-            .disabled(settingsDialog.isPresented)
-            if settingsDialog.isPresented {
-                settingsDialogOverlay
-            }
         }
         .background {
-            MainWindowGlassConfigurator(
+            ConfigurableWindowGlassConfigurator(
                 glassEnabled: settings.glassEnabled,
                 fallbackBackgroundColor: NSColor(backgroundColor)
             )
@@ -124,10 +117,14 @@ struct RootView: View { // swiftlint:disable:this type_body_length
         ) { _ in
             settings.refreshAutoBackgroundColor()
         }
+        // 設定ウィンドウ表示中は同じアラートを設定ウィンドウ側で出すため、こちらは抑止する。
         .alert(
             Text(L10n.string(.aLatest, language: settings.language))
                 .font(AppTheme.font(.headline, scale: fontScale)),
-            isPresented: $updateCheck.latestDialog
+            isPresented: Binding(
+                get: { !settingsDialog.isPresented && updateCheck.latestDialog },
+                set: { updateCheck.latestDialog = $0 }
+            )
         ) {
             Button {
             } label: {
@@ -142,7 +139,7 @@ struct RootView: View { // swiftlint:disable:this type_body_length
             Text(L10n.string(.aCheckFailed, language: settings.language))
                 .font(AppTheme.font(.headline, scale: fontScale)),
             isPresented: Binding(
-                get: { updateCheck.errorDialog != nil },
+                get: { !settingsDialog.isPresented && updateCheck.errorDialog != nil },
                 set: { if !$0 { updateCheck.errorDialog = nil } }
             )
         ) {
@@ -159,7 +156,7 @@ struct RootView: View { // swiftlint:disable:this type_body_length
             Text(L10n.string(.aRestartFailed, language: settings.language))
                 .font(AppTheme.font(.headline, scale: fontScale)),
             isPresented: Binding(
-                get: { updateCheck.restartErrorDialog != nil },
+                get: { !settingsDialog.isPresented && updateCheck.restartErrorDialog != nil },
                 set: { if !$0 { updateCheck.restartErrorDialog = nil } }
             )
         ) {
@@ -176,7 +173,7 @@ struct RootView: View { // swiftlint:disable:this type_body_length
             Text(L10n.string(.navInstallFailed, language: settings.language))
                 .font(AppTheme.font(.headline, scale: fontScale)),
             isPresented: Binding(
-                get: { toolsUpdate.errorDialog != nil },
+                get: { !settingsDialog.isPresented && toolsUpdate.errorDialog != nil },
                 set: { if !$0 { toolsUpdate.errorDialog = nil } }
             )
         ) {
@@ -439,67 +436,6 @@ extension RootView {
         }
     }
 
-    /// 設定ダイアログのオーバーレイ表示。
-    /// シートはモーダルでダイアログ外を押しても閉じないため、背景のタップで閉じる形にする。
-    private var settingsDialogOverlay: some View {
-        ZStack {
-            // Why not 濃いスクリムにしないか: ガラス越しに背面のコンテンツが見えなくなるため、透け感を残せる濃さにする。
-            Color.black.opacity(0.25)
-                .ignoresSafeArea()
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    settingsDialog.close()
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(L10n.string(.aClose, language: settings.language)))
-                .accessibilityAddTraits(.isButton)
-                .accessibilityAction {
-                    settingsDialog.close()
-                }
-
-            SettingsDialogView(
-                state: settingsDialog,
-                settings: settings,
-                controller: updateCheck
-            )
-            .environment(\.locale, settings.effectiveLocale)
-            .preferredColorScheme(appearanceScheme)
-            .environment(\.sizeCategory, AppTheme.sizeCategory(for: settings.fontSize))
-            .environment(\.appFontScale, AppTheme.fontScale(for: settings.fontSize))
-            // Why not シート用修飾子にしないか: このダイアログはウィンドウ内オーバーレイであり、
-            // シート用のウィンドウ透明化を行うとメインウィンドウの背景・層が壊れるため。
-            .liquidGlassOverlayCard(cornerRadius: 12, glassConfiguration: settings.glassConfiguration)
-            .shadow(color: .black.opacity(0.35), radius: 24, y: 8)
-            .onExitCommand {
-                settingsDialog.close()
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .transition(.opacity.combined(with: .scale(scale: 0.98)))
-        // Why not onExitCommandだけにするか: フォーカス中のコントロールにEsckeyが奪われ、届かないため。
-        // ローカルモニタで先に受けて閉じ、イベントは消費する。
-        .onAppear {
-            if let escapeKeyMonitor {
-                NSEvent.removeMonitor(escapeKeyMonitor)
-            }
-            escapeKeyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [settingsDialog] event in
-                // Why not 無条件に閉じるか: 前面のシートやモーダルのEscを奪うとそちらが閉じなくなるため。
-                guard event.keyCode == 53,
-                      event.modifierFlags.isDisjoint(with: [.command, .control, .option]),
-                      NSApp.modalWindow == nil,
-                      NSApp.keyWindow?.attachedSheet == nil
-                else { return event }
-                settingsDialog.close()
-                return nil
-            }
-        }
-        .onDisappear {
-            if let escapeKeyMonitor {
-                NSEvent.removeMonitor(escapeKeyMonitor)
-            }
-            escapeKeyMonitor = nil
-        }
-    }
 }
 
 /// 上段タブ群。1つの帯（トラック）にまとめ、選択中のタブだけをアクセント色のピルで示す。

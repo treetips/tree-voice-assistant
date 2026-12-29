@@ -166,25 +166,28 @@ extension View {
     }
 }
 
-/// メインウィンドウの背景を、Liquid Glass が背後のデスクトップ壁紙を屈折できる状態へ切り替える。
+/// 通常ウィンドウ（メイン・設定）の背景を、Liquid Glass が背後のデスクトップ壁紙や
+/// 他ウィンドウを屈折できる状態へ切り替える。
 /// 無効時は不透明なウィンドウと従来の背景色へ戻す。
-struct MainWindowGlassConfigurator: NSViewRepresentable {
+struct ConfigurableWindowGlassConfigurator: NSViewRepresentable {
     let glassEnabled: Bool
     let fallbackBackgroundColor: NSColor
 
     func makeNSView(context: Context) -> NSView {
-        MainWindowGlassProbeView(glassEnabled: glassEnabled, fallbackBackgroundColor: fallbackBackgroundColor)
+        ConfigurableWindowGlassProbeView(
+            glassEnabled: glassEnabled, fallbackBackgroundColor: fallbackBackgroundColor
+        )
     }
 
     func updateNSView(_ nsView: NSView, context: Context) {
-        guard let probe = nsView as? MainWindowGlassProbeView else { return }
+        guard let probe = nsView as? ConfigurableWindowGlassProbeView else { return }
         probe.glassEnabled = glassEnabled
         probe.fallbackBackgroundColor = fallbackBackgroundColor
         probe.configureWindow()
     }
 }
 
-private final class MainWindowGlassProbeView: NSView {
+private final class ConfigurableWindowGlassProbeView: NSView {
     var glassEnabled: Bool
     var fallbackBackgroundColor: NSColor
 
@@ -244,8 +247,12 @@ struct WindowDragRepresentable: NSViewRepresentable {
     func updateNSView(_ nsView: WindowDragView, context: Context) {}
 }
 
-/// 押下イベントをそのままウィンドウ移動へ渡すビュー。
+/// ツールバーの余白をウィンドウのドラッグ領域にするビュー。
+/// Why not 自前で `setFrameOrigin` を毎イベント呼ぶか: SwiftUI の再レイアウトが
+/// イベントごとに走ってガクガクするため、AppKit のネイティブなウィンドウ移動に任せる。
 final class WindowDragView: NSView {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
     override func mouseDown(with event: NSEvent) {
         window?.performDrag(with: event)
     }

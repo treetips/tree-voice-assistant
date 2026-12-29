@@ -18,6 +18,7 @@
 		E10000000000000000000014 /* ConvertJobStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000014 /* ConvertJobStore.swift */; };
 		E10000000000000000000006 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000006 /* SettingsView.swift */; };
 		E10000000000000000000016 /* SettingsDialogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000016 /* SettingsDialogView.swift */; };
+		E10000000000000000000017 /* SettingsWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000017 /* SettingsWindowController.swift */; };
 		E10000000000000000000007 /* SettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000007 /* SettingsViewModel.swift */; };
 		E10000000000000000000008 /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000008 /* AboutView.swift */; };
 		E10000000000000000000009 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000009 /* Localizable.xcstrings */; };
@@ -90,6 +91,7 @@
 		F10000000000000000000014 /* ConvertJobStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConvertJobStore.swift; sourceTree = "<group>"; };
 		F10000000000000000000006 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		F10000000000000000000016 /* SettingsDialogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsDialogView.swift; sourceTree = "<group>"; };
+		F10000000000000000000017 /* SettingsWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindowController.swift; sourceTree = "<group>"; };
 		F10000000000000000000007 /* SettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewModel.swift; sourceTree = "<group>"; };
 		F10000000000000000000008 /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
 		F10000000000000000000009 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
@@ -324,6 +326,7 @@
 			children = (
 				F10000000000000000000006 /* SettingsView.swift */,
 				F10000000000000000000016 /* SettingsDialogView.swift */,
+				F10000000000000000000017 /* SettingsWindowController.swift */,
 				F10000000000000000000007 /* SettingsViewModel.swift */,
 			);
 			path = Settings;
@@ -482,6 +485,7 @@
 				E10000000000000000000014 /* ConvertJobStore.swift in Sources */,
 				E10000000000000000000006 /* SettingsView.swift in Sources */,
 				E10000000000000000000016 /* SettingsDialogView.swift in Sources */,
+				E10000000000000000000017 /* SettingsWindowController.swift in Sources */,
 				E10000000000000000000007 /* SettingsViewModel.swift in Sources */,
 				E10000000000000000000008 /* AboutView.swift in Sources */,
 				E10000000000000000000015 /* ConsentView.swift in Sources */,
