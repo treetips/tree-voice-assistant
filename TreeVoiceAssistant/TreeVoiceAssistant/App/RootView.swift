@@ -72,6 +72,16 @@ struct RootView: View { // swiftlint:disable:this type_body_length
                     .ignoresSafeArea(edges: .top)
                 }
             }
+            #if DEBUG
+            // 開発ビルドと配布版を見分けられるようにバッジを表示する。
+            // 最上段バーに置くとタブのラベルが省略されるため、画面下部に浮かせる。
+            // 下部のコンテンツと重ならないよう、その上に少しずらす。
+            DevelopmentBadge(language: settings.language)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                .padding(.trailing, 16)
+                .padding(.bottom, 60)
+                .allowsHitTesting(false)
+            #endif
         }
         .background {
             ConfigurableWindowGlassConfigurator(
@@ -228,6 +238,14 @@ struct RootView: View { // swiftlint:disable:this type_body_length
         parseHex(settings.effectiveWallpaperBackgroundColorHex) ?? .white
     }
 
+    /// 背景色が明るいかどうか。ガラス無効時は外観モードと背景色の組み合わせで
+    /// 選択ピルが埋もれないよう、実際の背景色の輝度でタブの色を決めるために使う。
+    private var isLightBackground: Bool {
+        guard let color = NSColor(backgroundColor).usingColorSpace(.sRGB) else { return false }
+        let luminance = 0.299 * color.redComponent + 0.587 * color.greenComponent + 0.212 * color.blueComponent
+        return luminance > 0.5
+    }
+
     /// 表示対象の壁紙URL。「背景無し」選択時はnil。
     private var wallpaperURL: URL? {
         settings.wallpaperFileURL()
@@ -343,7 +361,7 @@ extension RootView {
         }
     }
 
-    /// 最上段バー。信号ボタンの右にタブと開発バッジを並べ、右端に更新ピルと設定／Aboutをまとめる。
+    /// 最上段バー。信号ボタンの右にタブを並べ、右端に更新ピルと設定／Aboutをまとめる。
     private var topTabBar: some View {
         HStack(spacing: 4) {
             // 赤黄緑のトラフィックライト領域を空け、タブを同じ行に並べる（外側paddingと合わせ84pt）。
@@ -355,17 +373,16 @@ extension RootView {
                 ),
                 items: headerTabItems,
                 glassEnabled: settings.glassEnabled,
-                fontScale: fontScale
+                fontScale: fontScale,
+                isLightBackground: isLightBackground
             )
-            #if DEBUG
-            DevelopmentBadge(language: settings.language, fontScale: fontScale)
-                .allowsHitTesting(false)
-                .padding(.leading, 8)
-            #endif
             // Why not ウィンドウ背景ドラッグに任せないか: 背景ドラッグがボタンの mouseDown を奪うため、
             // ボタンの無い余白だけを AppKit のドラッグ領域にしてウィンドウを移動できるようにする。
+            // Why not 理想幅のままに任せるか: ドラッグ領域が幅を取る前にタブが圧縮されて
+            // ラベルが省略されるため、理想幅0・最低優先度にして最初に縮むようにする。
             WindowDragRepresentable()
-                .frame(maxWidth: .infinity, maxHeight: 24)
+                .frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity, maxHeight: 24)
+                .layoutPriority(-1)
             UpdateCardsToolbar(
                 updateCheck: updateCheck,
                 toolsUpdate: toolsUpdate,
@@ -374,15 +391,24 @@ extension RootView {
                 colorScheme: appearanceScheme,
                 toolsInstallEnabled: !convertJobStore.isRunning
             )
-            // ネイティブ .toolbar に入れると標準のツールバー枠に吸収されるため、コンテンツ側の HStack に置く。
-            HStack(spacing: 10) {
-                tabBarIconButton(
-                    systemImage: "gearshape", help: L10n.string(.navSettings, language: settings.language)
-                ) { settingsDialog.open(.basic) }
-                tabBarIconButton(
-                    systemImage: "info.circle", help: L10n.string(.navAbout, language: settings.language)
-                ) { settingsDialog.open(.about) }
-            }
+            // ネイティブ .toolbar に入れると標準のツールバー枠に吸収されるため、コンテンツ側に置く。
+            ToolbarIconGroup(
+                glassEnabled: settings.glassEnabled,
+                items: [
+                    ToolbarIconGroup.Item(
+                        systemImage: "gearshape",
+                        help: L10n.string(.navSettings, language: settings.language)
+                    ) {
+                        settingsDialog.open(.basic)
+                    },
+                    ToolbarIconGroup.Item(
+                        systemImage: "info.circle",
+                        help: L10n.string(.navAbout, language: settings.language)
+                    ) {
+                        settingsDialog.open(.about)
+                    }
+                ]
+            )
         }
         .frame(height: 36)
         .padding(.horizontal, 12)
@@ -402,30 +428,6 @@ extension RootView {
     }
 
     @ViewBuilder
-    private func tabBarIconButton(
-        systemImage: String, help: String, action: @escaping () -> Void
-    ) -> some View {
-        if settings.glassEnabled {
-            Button(action: action) {
-                Image(systemName: systemImage)
-                    .font(.system(size: 13, weight: .medium))
-            }
-            .buttonStyle(.glass)
-            .help(help)
-        } else {
-            Button(action: action) {
-                Image(systemName: systemImage)
-                    .font(.system(size: 12, weight: .medium))
-                    .frame(width: 28, height: 24)
-                    .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
-            .background(Capsule().fill(Color.primary.opacity(0.06)))
-            .help(help)
-        }
-    }
-
-    @ViewBuilder
     private var detailContent: some View {
         switch navigation.selection {
         case .convert:
@@ -438,8 +440,11 @@ extension RootView {
 
 }
 
-/// 上段タブ群。1つの帯（トラック）にまとめ、選択中のタブだけをアクセント色のピルで示す。
+/// 上段タブ群。アクティビティモニタのセグメントコントロールと同じく、
+/// カプセル型の帯（トラック）にまとめ、選択中のタブだけを中立色のピルで示す。
 /// 非選択タブには常時の背景を付けず、ホバー時だけ薄い背景を出す。
+/// Why not アクセント色の塗りピルにするか: 標準のセグメントよりもボタンらしく見え、
+/// 切り替え可能な選択肢だと伝わりにくいため。
 /// タブごとに独立したガラス面や枠を与えると、設定アイコンなどと同じ「押せるボタン」に見えて
 /// 切り替え可能な選択肢だと伝わらないため、面は帯全体で1枚だけにする。
 struct HeaderTabTrack: View {
@@ -456,9 +461,12 @@ struct HeaderTabTrack: View {
     let items: [Item]
     let glassEnabled: Bool
     let fontScale: CGFloat
+    /// ガラス無効時に背面へ敷く背景色が明るいかどうか。ガラス有効時は外観モードで決める。
+    var isLightBackground = false
 
     @State private var hoveredID: MainTab?
     @Namespace private var selectedPill
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         HStack(spacing: 2) {
@@ -471,19 +479,43 @@ struct HeaderTabTrack: View {
                 }
             }
         }
-        .padding(2)
+        .padding(3)
         .background { trackBackground }
         .animation(.snappy(duration: 0.2), value: selection)
     }
 
     @ViewBuilder
     private var trackBackground: some View {
-        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
         if glassEnabled {
-            Color.clear.glassEffect(.regular, in: shape)
+            Color.clear.glassEffect(.regular, in: Capsule())
         } else {
-            shape.fill(Color(nsColor: .controlBackgroundColor))
+            // Why not controlBackgroundColor か: ライトモードでは白くて白ピルが埋もれるため、
+            // 標準セグメントと同じく薄いグレーでトラックを沈めてピルを浮かせる。
+            Capsule().fill(Color.primary.opacity(0.08))
         }
+    }
+
+    /// ピルと文字色の明暗の基準。ガラス有効時は外観モード、無効時は実際の背景色の輝度。
+    /// 背景色は外観モードと独立に選べるため、無効時は輝度で決めないと
+    /// ダーク＋白背景のような組み合わせで選択中のタブが背景に埋もれる。
+    private var isLightTrack: Bool {
+        glassEnabled ? colorScheme != .dark : isLightBackground
+    }
+
+    /// 選択中ピルの中立色。暗いトラックでは明るいグレー、
+    /// 明るいトラックでは白いピルとし、どちらも標準セグメントの見た目に合わせる。
+    private var selectedPillFill: Color {
+        isLightTrack ? Color.white.opacity(0.85) : Color.white.opacity(0.20)
+    }
+
+    /// 選択中タブの文字色。ピルの明暗に合わせて読める色にする。
+    private var selectedTextColor: Color {
+        glassEnabled ? Color.primary : (isLightTrack ? Color.black : Color.white)
+    }
+
+    /// 非選択タブの文字色。ガラス無効時は背景色の輝度に合わせる。
+    private var unselectedTextColor: Color {
+        glassEnabled ? Color.secondary : (isLightTrack ? Color.black.opacity(0.55) : Color.white.opacity(0.65))
     }
 
     private func tabButton(_ item: Item) -> some View {
@@ -506,7 +538,7 @@ struct HeaderTabTrack: View {
     }
 
     private func tabLabel(_ item: Item, selected: Bool, hovering: Bool) -> some View {
-        let tint: Color = selected ? .white : .accentColor
+        let tint: Color = selected ? selectedTextColor : .accentColor
         return HStack(spacing: 6) {
             if item.isRunning {
                 TabLoadingIcon(tint: tint)
@@ -522,16 +554,17 @@ struct HeaderTabTrack: View {
             }
         }
         .fontWeight(selected ? .semibold : .regular)
-        .foregroundStyle(selected ? Color.white : Color.primary)
-        .padding(.horizontal, 14)
-        .padding(.vertical, 6)
+        .foregroundStyle(selected ? selectedTextColor : unselectedTextColor)
+        .padding(.horizontal, 18)
+        .padding(.vertical, 5)
         .background {
             if selected {
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(Color.accentColor)
+                Capsule()
+                    .fill(selectedPillFill)
+                    .shadow(color: Color.black.opacity(0.18), radius: 2, y: 1)
                     .matchedGeometryEffect(id: "selectedTabPill", in: selectedPill)
             } else if hovering {
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                Capsule()
                     .fill(Color.primary.opacity(0.08))
             }
         }
@@ -543,7 +576,87 @@ struct HeaderTabTrack: View {
                 }
             }
         }
-        .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .contentShape(Capsule())
+    }
+}
+
+/// タブバー右端のアイコンボタン群。アクティビティモニタのツールバーと同じく、
+/// 複数のアイコンを1つのカプセル枠にくっつけて並べ、間に細い区切りを入れる。
+/// Why not アイコンごとに独立したガラス面にするか: ばらばらのボタンに見え、
+/// ツールバーの一群としてまとまりにくいため。
+/// 面は群全体で1枚だけにし、個々のボタンはホバー・押下時だけ薄い背景を出す。
+struct ToolbarIconGroup: View {
+    struct Item {
+        let systemImage: String
+        let help: String
+        let action: () -> Void
+    }
+
+    let glassEnabled: Bool
+    let items: [Item]
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(items.indices, id: \.self) { index in
+                if index > 0 {
+                    Rectangle()
+                        .fill(Color.primary.opacity(0.14))
+                        .frame(width: 1, height: 16)
+                }
+                ToolbarIconGroupButton(item: items[index])
+            }
+        }
+        .padding(.horizontal, 3)
+        .padding(.vertical, 3)
+        .background { groupBackground }
+    }
+
+    @ViewBuilder
+    private var groupBackground: some View {
+        if glassEnabled {
+            Color.clear.glassEffect(.regular, in: Capsule())
+        } else {
+            Capsule().fill(Color.primary.opacity(0.08))
+        }
+    }
+}
+
+/// 群内のアイコンボタン1つ。ホバーと押下でだけ薄い背景を出してフィードバックする。
+private struct ToolbarIconGroupButton: View {
+    let item: ToolbarIconGroup.Item
+
+    @State private var hovering = false
+
+    var body: some View {
+        // .buttonStyle(.glass) では合成マウスイベントが効かないケースがあるため、
+        // .plain + 群のガラス面の内側でクリック領域を確保する。
+        Button(action: item.action) {
+            Image(systemName: item.systemImage)
+                .font(.system(size: 13, weight: .medium))
+                .frame(width: 36, height: 28)
+                .background {
+                    if hovering {
+                        Capsule().fill(Color.primary.opacity(0.08))
+                    }
+                }
+                .contentShape(Capsule())
+        }
+        .buttonStyle(ToolbarIconGroupButtonStyle())
+        .help(item.help)
+        .accessibilityLabel(item.help)
+        .onHover { hovering = $0 }
+    }
+}
+
+/// 押下時だけ薄い背景を出すボタンスタイル。ホバー背景はラベル側で出す。
+private struct ToolbarIconGroupButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background {
+                if configuration.isPressed {
+                    Capsule().fill(Color.primary.opacity(0.12))
+                }
+            }
     }
 }
 
